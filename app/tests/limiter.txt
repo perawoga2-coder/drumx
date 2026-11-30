@@ -78,7 +78,7 @@ tapkey w14
 tapkey w15
 turn ALGO 1
 wait 20
-turn PRESET -9
+turn PRESET -15
 wait 30
 expect track 5
 expect sound 69

@@ -242,9 +242,69 @@ def percussion():
     }
 
 
+# ---- synthesized basses (Drum X round 4). Root C2, tuned to 65 Hz: every oscillator is a whole number of Hz apart (5 Hz
+# steps), so the steady part repeats exactly every 0.2 s and its loop joins without a click. The tone is built from
+# harmonics (a saw: 1/k) shaped by a two-pole low-pass whose cutoff falls from an opening to its rest in the first
+# ~0.1 s; the cutoff reaches its rest before the loop starts.
+BASS_HZ = 65.0
+
+
+def lp2(f, fc, q=0.707):
+    """gain of a two-pole low-pass at f (arrays), cutoff fc, resonance q"""
+    r = f / fc
+    return 1.0 / np.sqrt((1.0 - r * r) ** 2 + (r / q) ** 2)
+
+
+def saw_stack(t, freqs, fc_rest, fc_open, tau, q=0.707, gains=None):
+    """detuned saws through a falling low-pass: additive, so the filter may move while the pitch stays exact"""
+    fc = fc_rest + (fc_open - fc_rest) * np.exp(-t / tau)
+    y = np.zeros_like(t)
+    for n, f0 in enumerate(freqs):
+        g = 1.0 if gains is None else gains[n]
+        for k in range(1, int(SR * 0.45 / f0)):
+            y += g * np.sin(2 * np.pi * k * f0 * t + 0.7 * n) / k * lp2(k * f0, fc, q)
+    return y
+
+
+def norm(x, peak=0.95):
+    return x / max(1e-9, np.max(np.abs(x))) * peak
+
+
+def basses():
+    f = BASS_HZ
+    t = t_axis(0.5)
+    out = {}
+    # FAT SAW: five saws 5 Hz apart (a thick chorus), the fundamental on top, a bright opening that settles
+    y = saw_stack(t, [f - 10, f - 5, f, f + 5, f + 10], 650.0, 3200.0, 0.025, 0.9) * 0.2
+    out["fat_saw"] = norm(y + 0.9 * np.sin(2 * np.pi * f * t))
+    # REESE (drum and bass): three saws, the outer two 5 Hz either way; the beat is the growl
+    y = saw_stack(t, [f - 5, f, f + 5], 420.0, 1800.0, 0.03, 1.4) * 0.3
+    out["reese"] = norm(y + 0.6 * np.sin(2 * np.pi * f * t))
+    # SQR FAT: squares (odd harmonics) and a saw, heavy and hollow
+    y = np.zeros_like(t)
+    for n, f0 in enumerate([f - 5, f, f + 5]):
+        for k in range(1, int(SR * 0.45 / f0), 2):
+            y += np.sin(2 * np.pi * k * f0 * t + 0.5 * n) / k * lp2(k * f0, 520.0 + 1500.0 * np.exp(-t / 0.03), 1.0)
+    out["sqr_fat"] = norm(y + 1.0 * np.sin(2 * np.pi * f * t))
+    # PSY ROLL: the short plucked bass of a rolling psytrance line: a saw, the filter shut quickly, gone in 0.17 s
+    t2 = t_axis(0.2)
+    y = saw_stack(t2, [f - 5, f + 5], 260.0, 3600.0, 0.03, 2.0) * 0.5 + 0.8 * np.sin(2 * np.pi * f * t2)
+    out["psy_roll"] = norm(y) * env(t2, 0.17, 0.002)
+    # 808 SUB: a sine that falls a fifth in 30 ms onto the note, a long decay, a little warmth from soft clipping
+    t3 = t_axis(0.5)
+    ph = np.cumsum(f * (1.0 + 1.0 * np.exp(-t3 / 0.012))) / SR
+    y = np.tanh(2.2 * np.sin(2 * np.pi * ph)) * env(t3, 0.45, 0.002)
+    out["sub_808"] = norm(y)
+    # ACID 303: a saw through a resonant low-pass that snaps shut
+    t4 = t_axis(0.28)
+    y = saw_stack(t4, [f], 180.0, 3000.0, 0.07, 6.0)
+    out["acid_303"] = norm(y) * env(t4, 0.27, 0.002)
+    return out
+
+
 def kit():
     out = {}
-    for part in (kicks, snares, hats, toms, percussion):
+    for part in (kicks, snares, hats, toms, percussion, basses):
         out.update(part())
     return out
 

@@ -52,9 +52,10 @@ def main(a):
     final = []            # (arrays, row, md)
     for c in KEEP_OLD_FIRST:
         final += [(oarr, r, m) for r, m in zip(orows, omd) if cat_of(r) == c]
-    final += [(narr, r, m) for r, m in zip(nrows, nmd)]
+    final += [(narr, r, m) for r, m in zip(nrows, nmd) if cat_of(r) != "BASS"]
     for c in KEEP_OLD_LAST:
         final += [(oarr, r, m) for r, m in zip(orows, omd) if cat_of(r) == c]
+    final += [(narr, r, m) for r, m in zip(nrows, nmd) if cat_of(r) == "BASS"]   # Drum X's own basses, after STACK's
     final += [(oarr, r, m) for r, m in zip(orows, omd) if r["name"] in KEEP_OLD_KEYS]
     final += [(oarr, r, m) for r, m in zip(orows, omd) if r["name"] in KEEP_OLD_CYCLES]
     lines = ["/* SPDX-License-Identifier: MPL-2.0",

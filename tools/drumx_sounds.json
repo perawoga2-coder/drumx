@@ -414,6 +414,69 @@
    "rate": 22050,
    "secs": 0.3,
    "drum": 1
+  },
+  {
+   "cat": "BASS",
+   "name": "FAT SAW",
+   "from": "synth",
+   "file": "fat_saw.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "loop": [
+    0.14,
+    0.2
+   ]
+  },
+  {
+   "cat": "BASS",
+   "name": "REESE",
+   "from": "synth",
+   "file": "reese.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "loop": [
+    0.14,
+    0.2
+   ]
+  },
+  {
+   "cat": "BASS",
+   "name": "SQR FAT",
+   "from": "synth",
+   "file": "sqr_fat.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "loop": [
+    0.14,
+    0.2
+   ]
+  },
+  {
+   "cat": "BASS",
+   "name": "PSY ROLL",
+   "from": "synth",
+   "file": "psy_roll.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "secs": 0.2
+  },
+  {
+   "cat": "BASS",
+   "name": "SUB 808",
+   "from": "synth",
+   "file": "sub_808.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "secs": 0.5
+  },
+  {
+   "cat": "BASS",
+   "name": "ACID 303",
+   "from": "synth",
+   "file": "acid_303.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "secs": 0.28
   }
  ]
 }

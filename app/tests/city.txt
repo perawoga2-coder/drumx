@@ -97,15 +97,15 @@ wait 60
 expect sound 64
 expect city_grp 1
 # the PIANO (KEYS) and a wave (VOX HG, a PAD) are MELODY; the bass list is BASS; a hand drum is SOUND
-turn PRESET 14
+turn PRESET 20
 wait 80
-expect sound 78
+expect sound 84
 expect city_grp 4
 turn PRESET 1
 wait 60
-expect sound 79
+expect sound 85
 expect city_grp 4
-turn PRESET -10
+turn PRESET -16
 wait 60
 expect sound 69
 expect city_grp 3
