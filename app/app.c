@@ -3172,7 +3172,7 @@ static void draw_header(void)
         }
     } else {
         int32_t x = cv_text(6, 0, &FONT_B, APP_NAME, C_ORANGE);
-        char sl[16];
+        char sl[24];                              /* (the longest: "HAT PSY AMBIENT D4" is 18 and a 0) */
         slot_text(sl);
         if (ui.hat_mode)
             hat_text(sl);
