@@ -288,6 +288,12 @@ static volatile uint8_t seq_view;            /* the page KNOB 4 shows (PAGE: the
 static volatile uint8_t seq_pg;              /* the page playing */
 static volatile int8_t seq_jump = -1;        /* CHAIN: the page FX + a black key asked for, from the next bar (-1 none) */
 static volatile uint8_t seq_first;           /* the pattern has just started: its first bar is its first page */
+/* Drum X: four pattern slots. The live pattern (step_on, step_note, seq_pages, seq_made) is slot slot_cur; a change of
+ * slot is asked for (slot_req, -1 none) and made at the next bar's start (the audio interrupt), or at once when stopped */
+#define NSLOT 4u
+static volatile uint8_t slot_cur;            /* the slot the live pattern belongs to, 0 .. 3 */
+static volatile int8_t slot_req = -1;        /* the slot asked for, from the next bar (-1 none) */
+static void slot_apply(void);
 
 /* the transport: the main loop asks, the audio interrupt runs it */
 #define SEQ_BPM 120.0f                   /* fixed in this version */
@@ -748,6 +754,8 @@ volatile uint8_t ui_step_isr;                /* the step page is up */
 static void seq_fire(uint32_t step, uint32_t delay)
 {
     uint32_t t, i;
+    if (!step && slot_req >= 0)              /* a bar starts: the slot asked for comes in, from its first page */
+        slot_apply();
     if (!step && !seq_first) {               /* a bar starts: its page. PAGE: the one shown; CHAIN: the next one, or */
         if (seq_mode == SEQ_PAGE)            /* the one FX + a black key asked for */
             seq_pg = seq_view;
@@ -1561,6 +1569,7 @@ void app_panic(void)
 }
 
 /* ------------------------------------------------------------------- state --- */
+static void slots_reset(void);
 static void defaults(void)
 {
     /* tracks 1..6 start with a built-in sound, 7 and 8 empty; the names are looked up, so the list may change */
@@ -1608,6 +1617,7 @@ static void defaults(void)
     seq_view = seq_pg = 0;
     seq_jump = -1;
     seq_mode = SEQ_CHAIN;
+    slots_reset();                           /* slot 1, the other three empty */
 }
 
 static uint8_t my_again;                     /* the scans after the start done so far (my_frame) */
@@ -1629,7 +1639,15 @@ static uint32_t my_t0;                       /* plat_ms at the start */
  * bytes) is one page; a STACK of before reads the first SONG_LEN of a longer one, the first page */
 #define SONG_PG 32u
 #define SONG_LEN2 (SONG_LEN + (NPAGE - 1u) * NTRK * SONG_PG)
-static uint8_t song_buf[SONG_LEN2];
+/* Drum X: slots 2 to 4 after it, each packed (SLOT_LEN: its pages and made, then per track the steps of each page as 16
+ * bits and the notes); a song of before has none: those slots are empty. Slot 1 is the song's own steps above. The slot
+ * the live pattern is in has a stale entry until it is packed (a save, a change); slot 1's, while another is live, is
+ * kept in slot0_buf */
+#define SLOT_TRK (2u * NPAGE + NSTEPS)
+#define SLOT_LEN (2u + NTRK * SLOT_TRK)
+#define SONG_LEN3 (SONG_LEN2 + (NSLOT - 1u) * SLOT_LEN)
+static uint8_t song_buf[SONG_LEN3];
+static uint8_t slot0_buf[SLOT_LEN];
 static struct { uint8_t slot; uint32_t crc; } song_my[NTRK];   /* a track waits for its sample (slot 1 + k; 0: none) */
 static uint8_t song_drawn = 1;               /* 0: a track got its sample, the screen is to show it */
 
@@ -1681,10 +1699,91 @@ static void eq_unword(uint32_t t, uint32_t w)
     }
 }
 
+
+/* ------------------------------------------------------------ pattern slots --- */
+static uint8_t *slot_reg(uint32_t n)         /* slot n's packed pattern (0 .. 3) */
+{
+    return n ? song_buf + SONG_LEN2 + (n - 1u) * SLOT_LEN : slot0_buf;
+}
+static uint32_t reg_on(const uint8_t *r, uint32_t t, uint32_t i)     /* step i (0 .. NSTEPS - 1) of track t: 0 or 1 */
+{
+    const uint8_t *p = r + 2u + t * SLOT_TRK + 2u * (i / NSTEP);
+    return ((uint32_t)p[0] | (uint32_t)p[1] << 8) >> (i % NSTEP) & 1u;
+}
+static uint8_t reg_note(const uint8_t *r, uint32_t t, uint32_t i)
+{
+    return r[2u + t * SLOT_TRK + 2u * NPAGE + i];
+}
+static void slot_pack(uint8_t *d)            /* the live pattern, packed */
+{
+    uint32_t t, k, i;
+    *d++ = seq_pages;
+    *d++ = seq_made;
+    for (t = 0; t < NTRK; t++) {
+        for (k = 0; k < NPAGE; k++) {
+            uint32_t b = 0;
+            for (i = 0; i < NSTEP; i++)
+                if (step_on[t][k * NSTEP + i])
+                    b |= 1u << i;
+            *d++ = (uint8_t)b;
+            *d++ = (uint8_t)(b >> 8);
+        }
+        for (i = 0; i < NSTEPS; i++)
+            *d++ = step_note[t][i];
+    }
+}
+static void slot_unpack(const uint8_t *r)    /* a packed pattern, live (what a file says is trusted no further than it must be) */
+{
+    uint32_t t, i;
+    const uint32_t made = (uint32_t)clamp(r[1], 1, (int32_t)NPAGE), pages = (uint32_t)clamp(r[0], 1, (int32_t)made);
+    for (t = 0; t < NTRK; t++)
+        for (i = 0; i < NSTEPS; i++) {
+            step_on[t][i] = (uint8_t)reg_on(r, t, i);
+            step_note[t][i] = (uint8_t)(reg_note(r, t, i) & 127u);
+        }
+    seq_made = (uint8_t)made;
+    seq_pages = (uint8_t)pages;
+}
+static void slot_blank(uint8_t *d)           /* an empty pattern: one page, every step off, C4 */
+{
+    uint32_t t, i;
+    *d++ = 1;
+    *d++ = 1;
+    for (t = 0; t < NTRK; t++) {
+        for (i = 0; i < 2u * NPAGE; i++)
+            *d++ = 0;
+        for (i = 0; i < NSTEPS; i++)
+            *d++ = 60;
+    }
+}
+static void slots_reset(void)                /* slot 1 is live; the other three are empty */
+{
+    uint32_t n;
+    slot_cur = 0;
+    slot_req = -1;
+    for (n = 1; n < NSLOT; n++)
+        slot_blank(slot_reg(n));
+}
+static void slot_apply(void)                 /* the slot asked for comes in: audio interrupt at a bar's start, or stopped */
+{
+    const int32_t to = slot_req;
+    slot_req = -1;
+    if (to < 0 || to >= (int32_t)NSLOT || (uint32_t)to == slot_cur)
+        return;
+    slot_pack(slot_reg(slot_cur));
+    slot_unpack(slot_reg((uint32_t)to));
+    slot_cur = (uint8_t)to;
+    seq_view = 0;                            /* it plays from its first page */
+    seq_jump = 0;
+}
+
 static int song_save(void)                   /* 0: kept */
 {
     uint32_t t, i, k;
-    memset(song_buf, 0, sizeof song_buf);
+    const uint8_t *r0;
+    slot_pack(slot_reg(slot_cur));           /* (the live pattern into its slot: slot 1's is the song's own steps) */
+    r0 = slot_reg(0);
+    memset(song_buf, 0, SONG_LEN2);          /* (not the slots after it) */
     put32(song_buf, SONG_MAGIC);
     song_buf[4] = SONG_VER;
     song_buf[5] = (uint8_t)NTRK;
@@ -1694,8 +1793,8 @@ static int song_save(void)                   /* 0: kept */
     song_buf[10] = seq_swing;
     song_buf[11] = bt_on;
     song_buf[12] = pf_latch;                 /* (3.99: a byte that was 0 before: an older song says OFF) */
-    song_buf[13] = seq_pages;
-    song_buf[14] = seq_made;
+    song_buf[13] = r0[0];
+    song_buf[14] = r0[1];
     song_buf[15] = seq_mode;
     for (t = 0; t < NTRK; t++) {
         uint8_t *p = song_buf + 16u + t * SONG_TRK, *q = p + 8;
@@ -1710,8 +1809,8 @@ static int song_save(void)                   /* 0: kept */
         SONG_FIELDS(trk[t], F)
 #undef F
         for (i = 0; i < NSTEP; i++) {
-            p[34u + i] = step_on[t][i] ? 1u : 0u;
-            p[50u + i] = step_note[t][i];
+            p[34u + i] = (uint8_t)reg_on(r0, t, i);
+            p[50u + i] = reg_note(r0, t, i);
         }
         i = eq_word(t);                      /* the EQ (4.06): in the three bytes left over */
         p[33] = (uint8_t)i;
@@ -1720,12 +1819,12 @@ static int song_save(void)                   /* 0: kept */
         for (k = 1; k < NPAGE; k++) {        /* pages 2 to 4 (4.16) */
             uint8_t *g = song_buf + SONG_LEN + ((k - 1u) * NTRK + t) * SONG_PG;
             for (i = 0; i < NSTEP; i++) {
-                g[i] = step_on[t][k * NSTEP + i] ? 1u : 0u;
-                g[NSTEP + i] = step_note[t][k * NSTEP + i];
+                g[i] = (uint8_t)reg_on(r0, t, k * NSTEP + i);
+                g[NSTEP + i] = reg_note(r0, t, k * NSTEP + i);
             }
         }
     }
-    return plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN2);
+    return plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN3);
 }
 
 static void song_my_place(void)              /* the tracks that wait for a sample of the app's: is it there, the same? */
@@ -1745,11 +1844,16 @@ static int song_load(void)                   /* 1: a song was there and is in pl
     uint32_t t, i, k, pages;
     int got;
     memset(song_my, 0, sizeof song_my);
-    got = plat_store_load(OBJ_SETTINGS, song_buf, SONG_LEN2);
-    if ((got != (int)SONG_LEN && got != (int)SONG_LEN2) || rd32(song_buf) != SONG_MAGIC ||
+    got = plat_store_load(OBJ_SETTINGS, song_buf, SONG_LEN3);
+    if ((got != (int)SONG_LEN && got != (int)SONG_LEN2 && got != (int)SONG_LEN3) || rd32(song_buf) != SONG_MAGIC ||
         song_buf[4] != SONG_VER || song_buf[5] != NTRK || song_buf[6] != SONG_TRK)
         return 0;
-    pages = got == (int)SONG_LEN2;           /* (a song of before 4.16: one page) */
+    pages = got >= (int)SONG_LEN2;           /* (a song of before 4.16: one page) */
+    if (got != (int)SONG_LEN3)               /* (a song of before Drum X: slots 2 to 4 are empty) */
+        for (t = 1; t < NSLOT; t++)
+            slot_blank(slot_reg(t));
+    slot_cur = 0;
+    slot_req = -1;
     seq_made = (uint8_t)(pages ? clamp(song_buf[14], 1, (int32_t)NPAGE) : 1);
     seq_pages = (uint8_t)(pages ? clamp(song_buf[13], 1, seq_made) : 1);
     seq_mode = (uint8_t)(pages && song_buf[15] == SEQ_PAGE ? SEQ_PAGE : SEQ_CHAIN);
@@ -1876,6 +1980,9 @@ static struct {
     uint8_t rec_take;                    /* this press of REC began a take */
     uint8_t rec_fired;                   /* that hold cleared the loop already (4.17) */
     uint32_t rec_t;                      /* REC went down (0: not held) */
+    uint8_t slot_mode;                   /* SEQ held 5 s: KNOB 4 picks the pattern slot (any page button ends it) */
+    uint8_t sq_fired;                    /* that hold of SEQ has made the mode already */
+    uint32_t sq_t;                       /* SEQ went down (0: not held) */
     uint8_t oct_eat;                     /* that OCT- was GLO's, or held for KNOB 4's LEVEL: its let-go moves no octave */
     uint8_t fx_eat;                      /* FX held: a black key asked for a page; its let-go opens no page (4.16) */
     uint32_t fx_keys;                    /* the black keys FX took (their let-go is no note) */
@@ -2122,11 +2229,45 @@ static void seq_ask(uint32_t p)              /* FX held + black key p + 1: CHAIN
     }
 }
 
+#define SLOT_HOLD_MS 5000u                   /* SEQ held this long: the slot mode (Drum X) */
+static void slot_text(char *b)               /* "SLOT 2/4"; one asked for: "SLOT 2>3" */
+{
+    b[0] = 0;
+    text_cat(b, "SLOT ");
+    b[5] = (char)('1' + slot_cur);
+    b[6] = slot_req >= 0 ? '>' : '/';
+    b[7] = slot_req >= 0 ? (char)('1' + slot_req) : '4';
+    b[8] = 0;
+}
+static void slot_turn(int32_t e)             /* KNOB 4 in the slot mode: the slot, one a click (not past the first and the last) */
+{
+    int32_t to = clamp((slot_req >= 0 ? (int32_t)slot_req : (int32_t)slot_cur) + e, 0, (int32_t)NSLOT - 1);
+    char a[16];
+    ui.hot = 3;
+    ui.hot_t = plat_ms();
+    if (to == (slot_req >= 0 ? (int32_t)slot_req : (int32_t)slot_cur))
+        return;
+    if (to == (int32_t)slot_cur) {
+        slot_req = -1;                       /* (back to the one playing: the ask is gone) */
+    } else {
+        slot_req = (int8_t)to;
+        if (!seq_running)
+            slot_apply();                    /* stopped: now */
+    }
+    slot_text(a);
+    app_say(a, slot_req >= 0 ? "FROM THE NEXT BAR" : to == (int32_t)slot_cur && seq_running ? "STAYS" : "");
+    ui.redraw = 1;
+}
+
 static void knob_turn(uint32_t k, int32_t e)
 {
     track_t *t = &trk[ui.sel];
     char a[28], n[12];
     a[0] = 0;
+    if (ui.slot_mode && k == 3u) {           /* the slot mode: KNOB 4 turns the slot */
+        slot_turn(e);
+        return;
+    }
     if (ui.page == PAGE_EDIT) {              /* the EDIT page: START, REVERSE, LOOP, LENGTH */
         if (on_t8l()) {                      /* the looper's track has no sound to edit */
             say_t8l("NOTHING TO EDIT");
@@ -2597,6 +2738,24 @@ static void input(void)
         }
         ui.redraw = 1;                       /* (the hold's bar grows) */
     }
+    /* Drum X: SEQ held 5 s is the slot mode: KNOB 4 turns the pattern slot 1 .. 4 (from the next bar while it plays);
+     * any page button ends it */
+    if (pressed >> B_SEQ & 1u) {
+        ui.sq_t = plat_ms() | 1u;
+        ui.sq_fired = 0;
+    }
+    if (ui.sq_t) {
+        if (!(btn >> B_SEQ & 1u)) {
+            ui.sq_t = 0;
+        } else if (!ui.sq_fired && (int32_t)(plat_ms() - ui.sq_t) >= (int32_t)SLOT_HOLD_MS) {
+            char a[16];
+            ui.sq_fired = 1;
+            ui.slot_mode = 1;
+            slot_text(a);
+            app_say(a, "KNOB 4 PICKS THE SLOT");
+            ui.redraw = 1;
+        }
+    }
 
     /* FX opens its pages when it is let go (4.16), unless a black key asked for a page of steps while it was held */
     if (pressed >> B_FX & 1u)
@@ -2632,6 +2791,7 @@ static void input(void)
              * FX the same: its page 1 (the effects), its page 2 (the EQ, 4.06), back */
             uint32_t to = k == B_SEQ ? PAGE_STEP : k == B_FX ? PAGE_FX : k == B_ENV ? PAGE_ENV : k == B_LFO ? PAGE_LFO :
                           k == B_EDIT ? PAGE_EDIT : k == B_ARP ? PAGE_ARP : PAGE_GLO;
+            ui.slot_mode = 0;                /* (Drum X: a page button ends the slot mode) */
             if (k == B_EDIT && ui.page == PAGE_EDIT)
                 ui.page = PAGE_EDIT2;
             else if ((k == B_EDIT && ui.page == PAGE_EDIT2) || (k == B_FX && ui.page == PAGE_EQ))
@@ -2917,7 +3077,9 @@ static void draw_header(void)
         }
     } else {
         int32_t x = cv_text(6, 0, &FONT_B, APP_NAME, C_ORANGE);
-        cv_text(x + 8, 2, &FONT_XS, ui.page == PAGE_STEP ? "STEPS" : ui.page == PAGE_FX ? "FX" : ui.page == PAGE_ENV ? "ENV" : ui.page == PAGE_LFO ? "LFO" : ui.page == PAGE_EDIT ? "EDIT 1" : ui.page == PAGE_ARP ? "ARP" : ui.page == PAGE_EDIT2 ? "EDIT 2" : ui.page == PAGE_GLO ? "GLO" : ui.page == PAGE_EQ ? "FX 2 EQ" : "TRACKS",
+        char sl[16];
+        slot_text(sl);
+        cv_text(x + 8, 2, &FONT_XS, ui.slot_mode ? sl : ui.page == PAGE_STEP ? "STEPS" : ui.page == PAGE_FX ? "FX" : ui.page == PAGE_ENV ? "ENV" : ui.page == PAGE_LFO ? "LFO" : ui.page == PAGE_EDIT ? "EDIT 1" : ui.page == PAGE_ARP ? "ARP" : ui.page == PAGE_EDIT2 ? "EDIT 2" : ui.page == PAGE_GLO ? "GLO" : ui.page == PAGE_EQ ? "FX 2 EQ" : "TRACKS",
                 C_GRAY);
         t[0] = 0;
         text_cat(t, "OCT ");
@@ -4294,6 +4456,12 @@ int app_expect(const char *what, int *got)
             voice[i].state = V_OFF;
         trk[0].sound = (uint8_t)save;
     }
+    else if (!strcmp(what, "slot"))          /* host only: the slot the live pattern is in, 1 .. 4 */
+        *got = (int)slot_cur + 1;
+    else if (!strcmp(what, "slot_req"))      /* the slot asked for, 1 .. 4 (0 none) */
+        *got = slot_req + 1;
+    else if (!strcmp(what, "slot_mode"))
+        *got = ui.slot_mode;
     else if (!strncmp(what, "step", 4))      /* stepN: step N (1..64: 17 is page 2's 1) of the selected track, 0 off or its note */
         *got = step_on[ui.sel][(atoi(what + 4) - 1) & 63] ? step_note[ui.sel][(atoi(what + 4) - 1) & 63] : 0;
     else
