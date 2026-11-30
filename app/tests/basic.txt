@@ -6,7 +6,7 @@ wait 600
 shot title.png
 expect track 1
 expect sound 1
-expect nlist 73
+expect nlist 87
 # power on, press a key, hear track 1 at once (a drum: every key the same hit)
 wav t1_kick.wav
 key 7 down 100
@@ -48,45 +48,45 @@ turn K4 -10
 wait 30
 expect pitch 5
 expect level 70
-turn PRESET 1
+turn PRESET -2
 wait 40
 turn PRESET 1
 wait 40
 shot sound_change.png
-expect sound 35
+expect sound 77
 # (4.07: the header says where the turn is now: the group and the place, and the sound)
-expect msg_KEYS_3/15_SOFT_EP 1
+expect msg_BASS_10/10_GROWL_BASS 1
 expect pitch 5
 expect level 70
 leds
 # (up to 4.03 REC was pressed here, stopped, and did nothing; since 4.04 it starts the transport and a take: looper.txt)
 wait 80
 wait 40
-expect sound 35
+expect sound 77
 expect loop_own 0
-turn PRESET -2
+turn PRESET 1
 wait 60
-expect sound 33
+expect sound 78
 turn K1 -5
 turn K4 10
 wait 30
 # the list stops at its ends
-turn PRESET 90
+turn PRESET 8
 wait 40
-expect sound 72
+expect sound 86
 turn PRESET 1
 wait 40
-expect sound 72
-turn PRESET -120
+expect sound 86
+turn PRESET -86
 wait 40
 expect sound 0
 turn PRESET -1
 wait 40
 expect sound 0
 wait 1700
-turn PRESET 33
+turn PRESET 78
 wait 40
-expect sound 33
+expect sound 78
 expect cat 2
 # FILTER: off in the middle (seven detents), then low-pass left, high-pass right
 turn K2 3
@@ -203,7 +203,7 @@ shot not_yet.png
 expect lim_clips 0
 expect store_writes 0
 # (4.08) PRESETS back to EMPTY: EMPTY has no group, the header says EMPTY with no space before it
-turn PRESET -120
+turn PRESET -1
 wait 40
 turn PRESET 1
 wait 40

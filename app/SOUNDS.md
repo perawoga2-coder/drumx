@@ -1,14 +1,13 @@
-# STACK: the built-in sounds
+# Drum X: the built-in sounds
 
-Made by `tools/make_sounds.py` from `tools/sounds.json`. Every sound is audio only: no preset data and no code of
-another firmware is in STACK. From Felucca only rendered audio is used, with credit: Felucca by Leo Kuroshita
-(Hügelton Instruments).
+Made by `tools/compose_sounds.py`. The DRUMS and BASS of STACK 4.19-beta are kept bit for bit; Drum X's own kit
+is made by `tools/make_drumx_kit.py` (CC0 1.0, from scratch) and stored by `tools/make_sounds.py` from
+`tools/drumx_sounds.json`. Every sound is audio only: no preset data and no code of another firmware. From
+Felucca only rendered audio is used, with credit: Felucca by Leo Kuroshita (Hügelton Instruments).
 
-69 sounds, 353.7 KiB: DRUMS 22, BASS 10, KEYS 15, PAD 7, LEAD 10, FX 5.
+83 sounds, 344.3 KiB (and 4221 B of decoder states): DRUMS 67, BASS 10, KEYS 1, PAD 2, LEAD 3.
 Stored as IMA ADPCM (4 bits a sample) or, the single cycles, 16-bit PCM; mono. Every sound is brought to the same
 loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its own peak at -1.0 dBFS at most.
-The noises (WIND, RAIN) are first cut below 150 Hz (since 4.06): rendered down to DC, they held more
-under 40 Hz than any other sound, a rumble under the whole mix.
 
 | # | Category | Name | Source | Licence | File | Rate | Length |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,58 +33,73 @@ under 40 Hz than any other sound, a rumble under the whole mix.
 | 20 | DRUMS | CLAP STUDIO | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Studio Kit Clap.flac` | 22050 Hz | 0.30 s |
 | 21 | DRUMS | BELL PERC | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Perc Kit Bell.flac` | 22050 Hz | 0.45 s |
 | 22 | DRUMS | HAND DRUM | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Hand Drum C4.flac` | 22050 Hz | 0.40 s |
-| 23 | BASS | SUB BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Sub Bass C3.flac` | 22050 Hz | 0.43 s |
-| 24 | BASS | SQR BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Sqr Bass C3.flac` | 22050 Hz | 0.34 s |
-| 25 | BASS | FAT BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Fat Bass C3.flac` | 22050 Hz | 0.34 s |
-| 26 | BASS | WAVE BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wave Bass C3.flac` | 22050 Hz | 0.41 s |
-| 27 | BASS | WOW BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wow Bass C3.flac` | 22050 Hz | 0.65 s |
-| 28 | BASS | FM BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Fm Bass C3.flac` | 22050 Hz | 0.34 s |
-| 29 | BASS | ACID | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Acid C4.flac` | 22050 Hz | 0.44 s |
-| 30 | BASS | PUNCH BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Bass Punch C2.wav` | 22050 Hz | 0.50 s |
-| 31 | BASS | SLAP BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Slap Bass C2.wav` | 22050 Hz | 0.50 s |
-| 32 | BASS | GROWL BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Growl Bass C2.wav` | 22050 Hz | 0.50 s |
-| 33 | KEYS | PIANO | Versilian Studios VCSL by Sam Gossner | CC0 1.0 | `PIANO/03_GPiano_sus_C4_v2_rr1_Player.wav` | 22050 Hz | 1.00 s |
-| 34 | KEYS | TINE EP | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Tine Ep C4.flac` | 22050 Hz | 0.90 s |
-| 35 | KEYS | SOFT EP | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM E.Piano Soft C4.wav` | 22050 Hz | 0.50 s |
-| 36 | KEYS | CLAV | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Clav C4.wav` | 22050 Hz | 0.45 s |
-| 37 | KEYS | ORGAN | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Organ C4.flac` | 22050 Hz | 0.40 s |
-| 38 | KEYS | FULL ORGAN | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Full Organ C4.flac` | 22050 Hz | 0.34 s |
-| 39 | KEYS | MARIMBA | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Marimba C4.flac` | 22050 Hz | 0.50 s |
-| 40 | KEYS | KALIMBA | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Kalimba C4.flac` | 22050 Hz | 0.60 s |
-| 41 | KEYS | VIBES | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Vibes C5.wav` | 22050 Hz | 0.50 s |
-| 42 | KEYS | HARP | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Harp C4.flac` | 22050 Hz | 0.80 s |
-| 43 | KEYS | BELL | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Bell C4.flac` | 22050 Hz | 0.80 s |
-| 44 | KEYS | FM BELL | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `FM6 Bell C4.flac` | 22050 Hz | 0.80 s |
-| 45 | KEYS | PLUCK | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Pluck C4.flac` | 22050 Hz | 0.60 s |
-| 46 | KEYS | PLUCK HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `P PLUCK C3.wav` | 22050 Hz | 0.80 s |
-| 47 | KEYS | MUSIC BOX | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Music Box G5.wav` | 22050 Hz | 0.50 s |
-| 48 | PAD | STRINGS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Strings C4.flac` | 11025 Hz | 1.15 s |
-| 49 | PAD | PWM STRINGS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Pwm Str C4.flac` | 11025 Hz | 1.43 s |
-| 50 | PAD | CHOIR | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Choir Aah C4.flac` | 11025 Hz | 1.15 s |
-| 51 | PAD | SHIMMER | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Shimmer C4.flac` | 11025 Hz | 1.20 s |
-| 52 | PAD | FM PAD | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Pad C4.flac` | 11025 Hz | 1.51 s |
-| 53 | PAD | VOX HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W VOX.wav` | 32000 Hz | 0.01 s |
-| 54 | PAD | GLASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W GLASS.wav` | 32000 Hz | 0.01 s |
-| 55 | LEAD | SAW LEAD | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Saw Lead C4.flac` | 22050 Hz | 0.44 s |
-| 56 | LEAD | PULSE LEAD | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Pulse Ld C4.flac` | 22050 Hz | 0.41 s |
-| 57 | LEAD | WAVE LEAD | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wave Lead C4.flac` | 22050 Hz | 0.41 s |
-| 58 | LEAD | VOX LEAD | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Vox Lead C4.flac` | 22050 Hz | 0.46 s |
-| 59 | LEAD | RAVE | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Rave C4.flac` | 22050 Hz | 0.44 s |
-| 60 | LEAD | FLUTE | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Soft Flute C4.flac` | 22050 Hz | 0.34 s |
-| 61 | LEAD | ROCK ORGAN | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Rock Drive C4.flac` | 22050 Hz | 0.45 s |
-| 62 | LEAD | BRASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W BRASS.wav` | 32000 Hz | 0.01 s |
-| 63 | LEAD | REED HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W REED.wav` | 32000 Hz | 0.01 s |
-| 64 | LEAD | ORGAN HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W ORGAN.wav` | 32000 Hz | 0.01 s |
-| 65 | FX | WIND | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wind.flac` | 11025 Hz | 1.60 s |
-| 66 | FX | RAIN | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Rain.flac` | 22050 Hz | 1.20 s |
-| 67 | FX | ARCADE | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Arcade.flac` | 22050 Hz | 0.90 s |
-| 68 | FX | GLITCH | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Glitch C4.flac` | 22050 Hz | 0.80 s |
-| 69 | FX | SPACE FX | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Space FX C4.wav` | 22050 Hz | 0.50 s |
+| 23 | DRUMS | PSY KICK | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `psy_kick.wav` | 22050 Hz | 0.50 s |
+| 24 | DRUMS | PSY PUNCH | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `psy_punch.wav` | 22050 Hz | 0.38 s |
+| 25 | DRUMS | DNB KICK | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `dnb_kick.wav` | 22050 Hz | 0.28 s |
+| 26 | DRUMS | SUB KICK | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `sub_kick.wav` | 22050 Hz | 0.95 s |
+| 27 | DRUMS | KICK 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `kick_909.wav` | 22050 Hz | 0.40 s |
+| 28 | DRUMS | HARD KICK | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `hard_kick.wav` | 22050 Hz | 0.34 s |
+| 29 | DRUMS | DNB SNARE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `dnb_snare.wav` | 22050 Hz | 0.32 s |
+| 30 | DRUMS | DNB SNARE 2 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `dnb_crack.wav` | 22050 Hz | 0.26 s |
+| 31 | DRUMS | SNARE 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `snare_909.wav` | 22050 Hz | 0.34 s |
+| 32 | DRUMS | GHOST SNARE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `ghost_snare.wav` | 22050 Hz | 0.11 s |
+| 33 | DRUMS | RIMSHOT | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `rimshot.wav` | 22050 Hz | 0.08 s |
+| 34 | DRUMS | CLAP 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `clap_909.wav` | 22050 Hz | 0.40 s |
+| 35 | DRUMS | CLAP LONG | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `clap_long.wav` | 22050 Hz | 0.50 s |
+| 36 | DRUMS | HAT 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `hat_909.wav` | 22050 Hz | 0.16 s |
+| 37 | DRUMS | HAT TIGHT | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `hat_tight.wav` | 22050 Hz | 0.09 s |
+| 38 | DRUMS | OPEN 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `open_909.wav` | 22050 Hz | 0.55 s |
+| 39 | DRUMS | PEDAL HAT | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `pedal_hat.wav` | 22050 Hz | 0.12 s |
+| 40 | DRUMS | SIZZLE HAT | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `sizzle_hat.wav` | 22050 Hz | 0.70 s |
+| 41 | DRUMS | PSY OPEN | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `psy_open.wav` | 22050 Hz | 0.30 s |
+| 42 | DRUMS | RIDE 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `ride_909.wav` | 22050 Hz | 0.90 s |
+| 43 | DRUMS | CRASH 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `crash_909.wav` | 22050 Hz | 1.00 s |
+| 44 | DRUMS | SPLASH | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `splash.wav` | 22050 Hz | 0.55 s |
+| 45 | DRUMS | CHINA | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `china.wav` | 22050 Hz | 0.85 s |
+| 46 | DRUMS | TOM LOW | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_low.wav` | 22050 Hz | 0.60 s |
+| 47 | DRUMS | TOM MID | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_mid.wav` | 22050 Hz | 0.55 s |
+| 48 | DRUMS | TOM HIGH | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_high.wav` | 22050 Hz | 0.45 s |
+| 49 | DRUMS | CONGA HI | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `conga_hi.wav` | 22050 Hz | 0.35 s |
+| 50 | DRUMS | CONGA LO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `conga_lo.wav` | 22050 Hz | 0.45 s |
+| 51 | DRUMS | BONGO HI | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `bongo_hi.wav` | 22050 Hz | 0.25 s |
+| 52 | DRUMS | BONGO LO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `bongo_lo.wav` | 22050 Hz | 0.28 s |
+| 53 | DRUMS | TIMBALE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `timbale.wav` | 22050 Hz | 0.30 s |
+| 54 | DRUMS | CLAVES | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `claves.wav` | 22050 Hz | 0.15 s |
+| 55 | DRUMS | BLOCK HI | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `block_hi.wav` | 22050 Hz | 0.14 s |
+| 56 | DRUMS | BLOCK LO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `block_lo.wav` | 22050 Hz | 0.16 s |
+| 57 | DRUMS | TRIANGLE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `triangle.wav` | 22050 Hz | 0.80 s |
+| 58 | DRUMS | SHAKER | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `shaker.wav` | 22050 Hz | 0.20 s |
+| 59 | DRUMS | CABASA | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `cabasa.wav` | 22050 Hz | 0.14 s |
+| 60 | DRUMS | TAMBOURINE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tambourine.wav` | 22050 Hz | 0.34 s |
+| 61 | DRUMS | MARACAS | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `maracas.wav` | 22050 Hz | 0.16 s |
+| 62 | DRUMS | AGOGO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `agogo.wav` | 22050 Hz | 0.50 s |
+| 63 | DRUMS | GUIRO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `guiro.wav` | 22050 Hz | 0.32 s |
+| 64 | DRUMS | FINGER SNAP | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `finger_snap.wav` | 22050 Hz | 0.12 s |
+| 65 | DRUMS | CHIME | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `chime.wav` | 22050 Hz | 1.00 s |
+| 66 | DRUMS | WATER DROP | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `water_drop.wav` | 22050 Hz | 0.35 s |
+| 67 | DRUMS | BAMBOO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `bamboo.wav` | 22050 Hz | 0.30 s |
+| 68 | BASS | SUB BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Sub Bass C3.flac` | 22050 Hz | 0.43 s |
+| 69 | BASS | SQR BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Sqr Bass C3.flac` | 22050 Hz | 0.34 s |
+| 70 | BASS | FAT BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Fat Bass C3.flac` | 22050 Hz | 0.34 s |
+| 71 | BASS | WAVE BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wave Bass C3.flac` | 22050 Hz | 0.41 s |
+| 72 | BASS | WOW BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Wow Bass C3.flac` | 22050 Hz | 0.65 s |
+| 73 | BASS | FM BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Fm Bass C3.flac` | 22050 Hz | 0.34 s |
+| 74 | BASS | ACID | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Acid C4.flac` | 22050 Hz | 0.44 s |
+| 75 | BASS | PUNCH BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Bass Punch C2.wav` | 22050 Hz | 0.50 s |
+| 76 | BASS | SLAP BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Slap Bass C2.wav` | 22050 Hz | 0.50 s |
+| 77 | BASS | GROWL BASS | Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds) | Maker Hip's own | `FM Growl Bass C2.wav` | 22050 Hz | 0.50 s |
+| 78 | KEYS | PIANO | Versilian Studios VCSL by Sam Gossner | CC0 1.0 | `PIANO/03_GPiano_sus_C4_v2_rr1_Player.wav` | 22050 Hz | 1.00 s |
+| 79 | PAD | VOX HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W VOX.wav` | 32000 Hz | 0.01 s |
+| 80 | PAD | GLASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W GLASS.wav` | 32000 Hz | 0.01 s |
+| 81 | LEAD | BRASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W BRASS.wav` | 32000 Hz | 0.01 s |
+| 82 | LEAD | REED HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W REED.wav` | 32000 Hz | 0.01 s |
+| 83 | LEAD | ORGAN HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W ORGAN.wav` | 32000 Hz | 0.01 s |
 
 Sources:
 
-- **rock**: Maker Hip's own Rock kit. Maker Hip's own. Synthesized by Burger Studio's own script (the Burger Studio firmware's assets/burger-kit).
-- **hugelton**: The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments). CC0 1.0. Made by running its CC0 script, Felucca's tools/gen_waves.py.
-- **vcsl**: Versilian Studios VCSL by Sam Gossner. CC0 1.0. Grand Piano, Kawai (github.com/sgossner/VCSL).
 - **bank**: Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank). rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments). Audio only: no preset data and no code.
 - **fm**: Maker Hip's own FM bank (the Burger Studio app's MakerHip FM sounds). Maker Hip's own. Made by Maker Hip's tools/make_fm_bank.py from Maker Hip's own patches.
+- **hugelton**: The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments). CC0 1.0. Made by running its CC0 script, Felucca's tools/gen_waves.py.
+- **rock**: Maker Hip's own Rock kit. Maker Hip's own. Synthesized by Burger Studio's own script (the Burger Studio firmware's assets/burger-kit).
+- **synth**: Drum X's own synthesized kit (tools/make_drumx_kit.py). CC0 1.0. Made from scratch by Maker Hip's script: no sample, preset or code of another firmware.
+- **vcsl**: Versilian Studios VCSL by Sam Gossner. CC0 1.0. Grand Piano, Kawai (github.com/sgossner/VCSL).

@@ -53,7 +53,7 @@ wait 40
 turn ALGO -2
 wait 60
 expect track 5
-expect sound 33
+expect sound 78
 # --- REC with the transport stopped (the FM-1 leads): the take starts at the press, and the transport with it
 # (bar 1 is the press, Start goes out); the first layer is track 8's
 expect sounded7 >-1
@@ -616,9 +616,9 @@ turn SELECT 80
 wait 80
 expect clk_bpm10 1200
 # --- no seams: a note held right across a take's two ends and the loop's point (the organ)
-turn PRESET 4
+turn PRESET -8
 wait 60
-expect sound 37
+expect sound 70
 wav looper_seam.wav
 key 7 down 100
 wait 600
@@ -632,7 +632,7 @@ expect loop_layers 1
 expect loop_bars 1
 wait 6000
 wavstop
-turn PRESET -4
+turn PRESET 8
 wait 60
 # --- the pattern stopped under a take: the take is dropped; the loop waits and starts again with the pattern
 tap REC
@@ -819,7 +819,7 @@ wait 40
 turn ALGO 3
 wait 40
 expect track 4
-expect sound 23
+expect sound 68
 tap OCT-
 wait 40
 tap REC
@@ -984,9 +984,9 @@ expect loop_own 0
 turn ALGO -2
 wait 60
 expect track 5
-turn PRESET 15
+turn PRESET -6
 wait 60
-expect sound 48
+expect sound 72
 press REC
 wait 30
 release REC

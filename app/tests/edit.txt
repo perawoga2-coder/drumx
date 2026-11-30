@@ -6,7 +6,7 @@ wait 2200
 turn ALGO 4
 wait 40
 expect track 5
-expect sound 33
+expect sound 78
 # --- a held key holds on (4.03): the piano is a second long; held 3 s it still sounds (a short loop late in it);
 # let go, its tail plays out and it ends
 wav edit_sustain_piano.wav
@@ -211,7 +211,7 @@ turn K1 -50
 turn K4 50
 turn K2 -1
 wait 40
-# --- a held sound (the saw lead, track 6): LOOP OFF plays it once, to its end, under a held key
+# --- a held sound (SQR BASS, track 6): LOOP OFF plays it once, to its end, under a held key
 tap EDIT
 wait 40
 tap EDIT
@@ -233,7 +233,8 @@ wait 40
 expect ed_loop 1
 wav edit_lead_once.wav
 key w4 down 100
-wait 200
+# (SQR BASS, not STACK's SAW LEAD: two octaves above its own pitch it is four times faster, over in 85 ms)
+wait 40
 expect voices 1
 wait 900
 expect voices 0

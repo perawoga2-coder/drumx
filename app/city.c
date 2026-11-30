@@ -43,7 +43,7 @@ static inline uint16_t city_rgb(uint32_t r, uint32_t g, uint32_t b, uint32_t f) 
 static inline uint32_t city_hash(uint32_t a) { a ^= a >> 7; a *= 0x9E3779B1u; return a ^ a >> 15; }
 
 /* the group a track's sound belongs to (-1: none, an EMPTY track). The drums by their names: KICK and the toms (the low
- * skins) with the kick, SNARE, CLAP and RIM with the snare, HAT, OPEN, CRASH and RIDE with the hi-hat, the rest of the
+ * skins) with the kick, SNARE, CLAP and RIM with the snare, HAT, OPEN, CRASH, RIDE, SPLASH and CHINA with the hi-hat, the rest of the
  * percussion with SOUND; BASS is the BASS list; MELODY is KEYS, PAD and LEAD; SOUND is FX, the app's samples and the loop */
 static int32_t city_group(uint32_t t)
 {
@@ -61,11 +61,12 @@ static int32_t city_group(uint32_t t)
     for (n = s->name; *n; n++) {
         if ((n[0] == 'K' && n[1] == 'I' && n[2] == 'C') || (n[0] == 'T' && n[1] == 'O' && n[2] == 'M'))
             return G_KICK;
-        if ((n[0] == 'S' && n[1] == 'N' && n[2] == 'A') || (n[0] == 'C' && n[1] == 'L' && n[2] == 'A') ||
+        if ((n[0] == 'S' && n[1] == 'N' && n[2] == 'A') || (n[0] == 'C' && n[1] == 'L' && n[2] == 'A' && n[3] == 'P') ||
             (n[0] == 'R' && n[1] == 'I' && n[2] == 'M'))
             return G_SNARE;
         if ((n[0] == 'H' && n[1] == 'A' && n[2] == 'T') || (n[0] == 'O' && n[1] == 'P' && n[2] == 'E') ||
-            (n[0] == 'C' && n[1] == 'R' && n[2] == 'A') || (n[0] == 'R' && n[1] == 'I' && n[2] == 'D'))
+            (n[0] == 'C' && n[1] == 'R' && n[2] == 'A' && n[3] == 'S') || (n[0] == 'R' && n[1] == 'I' && n[2] == 'D') ||
+            (n[0] == 'S' && n[1] == 'P' && n[2] == 'L') || (n[0] == 'C' && n[1] == 'H' && n[2] == 'I' && n[3] == 'N'))
             return G_HAT;
     }
     return G_SOUND;

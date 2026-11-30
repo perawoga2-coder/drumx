@@ -1564,7 +1564,7 @@ void app_panic(void)
 static void defaults(void)
 {
     /* tracks 1..6 start with a built-in sound, 7 and 8 empty; the names are looked up, so the list may change */
-    static const char *const START[NTRK] = {"KICK ROCK", "SNARE ROCK", "HAT ROCK", "SUB BASS", "PIANO", "SAW LEAD", 0, 0};
+    static const char *const START[NTRK] = {"KICK ROCK", "SNARE ROCK", "HAT ROCK", "SUB BASS", "PIANO", "SQR BASS", 0, 0};
     uint32_t t, i, k;
     for (t = 0; t < NTRK; t++) {
         trk[t].sound = 0;

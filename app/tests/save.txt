@@ -21,9 +21,9 @@ tap SEQ
 wait 40
 turn ALGO 4
 wait 40
-turn PRESET 4
+turn PRESET -8
 wait 60
-expect sound 37
+expect sound 70
 turn K1 3
 turn K2 -12
 turn K3 20
@@ -115,7 +115,7 @@ wait 40
 turn ALGO 4
 wait 40
 expect track 5
-expect sound 37
+expect sound 70
 expect pitch 3
 expect filt -12
 expect decay 70
@@ -154,19 +154,19 @@ turn ALGO -8
 wait 40
 turn ALGO 4
 wait 40
-expect sound 37
+expect sound 70
 expect swing 62
 expect bt_on 0
 # --- SAVE held 2 s: a bar fills, then the saved song is cleared and the FM-1 is as new; a restart finds nothing
 press SAVE
 wait 1000
 shot save_hold_bar.png
-expect sound 37
+expect sound 70
 wait 1200
 release SAVE
 wait 100
 shot save_cleared.png
-expect sound 33
+expect sound 78
 expect swing 50
 expect sig 2
 expect seq_len 16
@@ -180,7 +180,7 @@ turn ALGO -8
 wait 40
 turn ALGO 4
 wait 40
-expect sound 33
+expect sound 78
 expect swing 50
 expect clk_bpm10 1200
 # SAVE held while it plays: nothing is cleared
@@ -208,7 +208,7 @@ turn ALGO -8
 wait 40
 turn ALGO 4
 wait 40
-expect sound 33
+expect sound 78
 expect pitch 0
 expect seq_len 16
 expect clk_bpm10 1200
@@ -223,7 +223,7 @@ wait 40
 turn ALGO 4
 wait 40
 expect pitch 0
-expect sound 33
+expect sound 78
 # a song whose every value is out of range: each is brought inside, nothing breaks
 expect song_wild 0
 reboot
@@ -252,7 +252,7 @@ press SAVE
 wait 2300
 release SAVE
 wait 100
-expect sound 33
+expect sound 78
 # --- SAVE after the loop has moved to track 7 (4.04): the loop is never kept; tracks 7 and 8 come back with their
 # own sounds, levels and steps (the loop's own LEVEL is not track 7's)
 turn ALGO 2

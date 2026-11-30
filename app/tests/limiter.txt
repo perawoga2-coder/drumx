@@ -54,7 +54,7 @@ tapkey w15
 turn ALGO 1
 wait 20
 expect track 4
-expect sound 23
+expect sound 68
 press OCT-  # (4.16: on the steps' page OCT- held + KNOB 4 is LEVEL; KNOB 4 alone the page)
 turn K4 20
 release OCT-
@@ -78,10 +78,10 @@ tapkey w14
 tapkey w15
 turn ALGO 1
 wait 20
-turn PRESET 5
+turn PRESET -9
 wait 30
 expect track 5
-expect sound 38
+expect sound 69
 press OCT-  # (4.16: on the steps' page OCT- held + KNOB 4 is LEVEL; KNOB 4 alone the page)
 turn K4 20
 release OCT-
@@ -106,7 +106,7 @@ tapkey w15
 turn ALGO 1
 wait 20
 expect track 6
-expect sound 55
+expect sound 69
 press OCT-  # (4.16: on the steps' page OCT- held + KNOB 4 is LEVEL; KNOB 4 alone the page)
 turn K4 20
 release OCT-
@@ -130,10 +130,10 @@ tapkey w14
 tapkey w15
 turn ALGO 1
 wait 20
-turn PRESET 48
+turn PRESET 72
 wait 30
 expect track 7
-expect sound 48
+expect sound 72
 press OCT-  # (4.16: on the steps' page OCT- held + KNOB 4 is LEVEL; KNOB 4 alone the page)
 turn K4 20
 release OCT-
@@ -157,10 +157,10 @@ tapkey w14
 tapkey w15
 turn ALGO 1
 wait 20
-turn PRESET 59
+turn PRESET 73
 wait 30
 expect track 8
-expect sound 59
+expect sound 73
 press OCT-  # (4.16: on the steps' page OCT- held + KNOB 4 is LEVEL; KNOB 4 alone the page)
 turn K4 20
 release OCT-
