@@ -1980,6 +1980,10 @@ static struct {
     uint8_t rec_take;                    /* this press of REC began a take */
     uint8_t rec_fired;                   /* that hold cleared the loop already (4.17) */
     uint32_t rec_t;                      /* REC went down (0: not held) */
+    uint8_t hat_mode;                    /* ARP held 5 s: the hi-hat helper (Drum X): KNOB 1 style, KNOB 2 density (a page button ends it) */
+    uint8_t hat_style, hat_dens;         /* 0 DNB, 1 PSYTRANCE, 2 PSY AMBIENT; 1 .. 4 */
+    uint8_t ar_fired;                    /* that hold of ARP has made the mode already */
+    uint32_t ar_t;                       /* ARP went down (0: not held) */
     uint8_t slot_mode;                   /* SEQ held 5 s: KNOB 4 picks the pattern slot (any page button ends it) */
     uint8_t sq_fired;                    /* that hold of SEQ has made the mode already */
     uint32_t sq_t;                       /* SEQ went down (0: not held) */
@@ -2259,11 +2263,74 @@ static void slot_turn(int32_t e)             /* KNOB 4 in the slot mode: the slo
     ui.redraw = 1;
 }
 
+#define HAT_HOLD_MS 5000u                    /* ARP held this long: the hi-hat helper (Drum X) */
+/* The hi-hat helper: a bar of 16 steps from a style and a density, laid on the selected track (every page that plays), and
+ * the style's tempo. Bit n is step n. Only where a hat is: DnB offbeat and ghost 16ths, Psytrance offbeat 16ths, Psy Ambient
+ * sparse. Written here from the genres' common patterns */
+static const uint16_t HAT_PAT[3][4] = {
+    {0x4444u, 0x5555u, 0xD5D5u, 0xFFFFu},    /* DNB: the off 8ths; every 8th; with a ghost before the 2 and the 4; all 16ths */
+    {0x4444u, 0xCCCCu, 0xEEEEu, 0xFFFFu},    /* PSYTRANCE: the off 8ths; the off 16ths; all but the beat; all 16ths */
+    {0x1010u, 0x4444u, 0x5454u, 0x5555u}     /* PSY AMBIENT: two; four; six; every 8th */
+};
+static const char *const HAT_NAME[3] = {"DNB", "PSYTRANCE", "PSY AMBIENT"};
+static const uint8_t HAT_BPM[3] = {174, 145, 100};   /* the tempo a style starts at (the owner's ranges: DnB 170..180, Psytrance 140..150, ambient 90..120) */
+static void hat_text(char *b)                /* "HAT DNB D2" */
+{
+    b[0] = 0;
+    text_cat(b, "HAT ");
+    text_cat(b, HAT_NAME[ui.hat_style]);
+    text_cat(b, " D");
+    while (*b)
+        b++;
+    *b++ = (char)('0' + ui.hat_dens);
+    *b = 0;
+}
+static void hat_apply(int32_t e, uint32_t k)  /* KNOB 1 / KNOB 2 in the hat mode: style / density; the pattern is laid at once */
+{
+    char a[28], n[12];
+    uint32_t pg, i;
+    if (on_t8l()) {
+        app_say("HAT HELPER", "NO STEPS ON THE LOOPER TRACK");
+        return;
+    }
+    if (k == 0u) {
+        const int32_t st = clamp((int32_t)ui.hat_style + e, 0, 2);
+        if (st == (int32_t)ui.hat_style)
+            return;
+        ui.hat_style = (uint8_t)st;
+        if (!ck_follow)                      /* (a clock in leads the tempo: it stays) */
+            seq_sf = 44100.0f * 60.0f / ((float)HAT_BPM[st] * 4.0f);
+    } else {
+        const int32_t d = clamp((int32_t)ui.hat_dens + e, 1, 4);
+        if (d == (int32_t)ui.hat_dens)
+            return;
+        ui.hat_dens = (uint8_t)d;
+    }
+    for (pg = 0; pg < seq_pages; pg++) {
+        uint32_t bits = HAT_PAT[ui.hat_style][ui.hat_dens - 1u];
+        if ((pg & 1u) && ui.hat_dens >= 2u)
+            bits ^= 0x8000u;                 /* every second page ends differently: a bar that turns */
+        for (i = 0; i < NSTEP; i++)
+            step_on[ui.sel][pg * NSTEP + i] = (uint8_t)(bits >> i & 1u);
+    }
+    hat_text(a);
+    int_text((int32_t)(44100.0f * 15.0f / seq_sf + 0.5f), n);
+    text_cat(n, " BPM");
+    app_say(a, n);
+    ui.hot = (int8_t)k;
+    ui.hot_t = plat_ms();
+    ui.redraw = 1;
+}
+
 static void knob_turn(uint32_t k, int32_t e)
 {
     track_t *t = &trk[ui.sel];
     char a[28], n[12];
     a[0] = 0;
+    if (ui.hat_mode && k < 2u) {             /* the hat mode: KNOB 1 the style, KNOB 2 the density */
+        hat_apply(e, k);
+        return;
+    }
     if (ui.slot_mode && k == 3u) {           /* the slot mode: KNOB 4 turns the slot */
         slot_turn(e);
         return;
@@ -2751,8 +2818,31 @@ static void input(void)
             char a[16];
             ui.sq_fired = 1;
             ui.slot_mode = 1;
+            ui.hat_mode = 0;
             slot_text(a);
             app_say(a, "KNOB 4 PICKS THE SLOT");
+            ui.redraw = 1;
+        }
+    }
+
+    /* Drum X: ARP held 5 s is the hi-hat helper: KNOB 1 the style (DNB 174, PSYTRANCE 145, PSY AMBIENT 100 BPM), KNOB 2 the
+     * density; each lays the hats on the selected track at once. Any page button ends it */
+    if (pressed >> B_ARP & 1u) {
+        ui.ar_t = plat_ms() | 1u;
+        ui.ar_fired = 0;
+    }
+    if (ui.ar_t) {
+        if (!(btn >> B_ARP & 1u)) {
+            ui.ar_t = 0;
+        } else if (!ui.ar_fired && (int32_t)(plat_ms() - ui.ar_t) >= (int32_t)HAT_HOLD_MS) {
+            char a[28];
+            ui.ar_fired = 1;
+            ui.hat_mode = 1;
+            ui.slot_mode = 0;
+            if (!ui.hat_dens)
+                ui.hat_dens = 2;
+            hat_text(a);
+            app_say(a, "K1 STYLE  K2 DENSITY");
             ui.redraw = 1;
         }
     }
@@ -2791,7 +2881,8 @@ static void input(void)
              * FX the same: its page 1 (the effects), its page 2 (the EQ, 4.06), back */
             uint32_t to = k == B_SEQ ? PAGE_STEP : k == B_FX ? PAGE_FX : k == B_ENV ? PAGE_ENV : k == B_LFO ? PAGE_LFO :
                           k == B_EDIT ? PAGE_EDIT : k == B_ARP ? PAGE_ARP : PAGE_GLO;
-            ui.slot_mode = 0;                /* (Drum X: a page button ends the slot mode) */
+            ui.slot_mode = 0;                /* (Drum X: a page button ends the slot mode and the hat mode) */
+            ui.hat_mode = 0;
             if (k == B_EDIT && ui.page == PAGE_EDIT)
                 ui.page = PAGE_EDIT2;
             else if ((k == B_EDIT && ui.page == PAGE_EDIT2) || (k == B_FX && ui.page == PAGE_EQ))
@@ -3079,7 +3170,9 @@ static void draw_header(void)
         int32_t x = cv_text(6, 0, &FONT_B, APP_NAME, C_ORANGE);
         char sl[16];
         slot_text(sl);
-        cv_text(x + 8, 2, &FONT_XS, ui.slot_mode ? sl : ui.page == PAGE_STEP ? "STEPS" : ui.page == PAGE_FX ? "FX" : ui.page == PAGE_ENV ? "ENV" : ui.page == PAGE_LFO ? "LFO" : ui.page == PAGE_EDIT ? "EDIT 1" : ui.page == PAGE_ARP ? "ARP" : ui.page == PAGE_EDIT2 ? "EDIT 2" : ui.page == PAGE_GLO ? "GLO" : ui.page == PAGE_EQ ? "FX 2 EQ" : "TRACKS",
+        if (ui.hat_mode)
+            hat_text(sl);
+        cv_text(x + 8, 2, &FONT_XS, ui.slot_mode || ui.hat_mode ? sl : ui.page == PAGE_STEP ? "STEPS" : ui.page == PAGE_FX ? "FX" : ui.page == PAGE_ENV ? "ENV" : ui.page == PAGE_LFO ? "LFO" : ui.page == PAGE_EDIT ? "EDIT 1" : ui.page == PAGE_ARP ? "ARP" : ui.page == PAGE_EDIT2 ? "EDIT 2" : ui.page == PAGE_GLO ? "GLO" : ui.page == PAGE_EQ ? "FX 2 EQ" : "TRACKS",
                 C_GRAY);
         t[0] = 0;
         text_cat(t, "OCT ");
@@ -4460,6 +4553,12 @@ int app_expect(const char *what, int *got)
         *got = (int)slot_cur + 1;
     else if (!strcmp(what, "slot_req"))      /* the slot asked for, 1 .. 4 (0 none) */
         *got = slot_req + 1;
+    else if (!strcmp(what, "hat_mode"))
+        *got = ui.hat_mode;
+    else if (!strcmp(what, "hat_style"))
+        *got = ui.hat_style;
+    else if (!strcmp(what, "hat_dens"))
+        *got = ui.hat_dens;
     else if (!strcmp(what, "slot_mode"))
         *got = ui.slot_mode;
     else if (!strncmp(what, "step", 4))      /* stepN: step N (1..64: 17 is page 2's 1) of the selected track, 0 off or its note */
