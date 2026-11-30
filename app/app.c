@@ -1442,6 +1442,10 @@ static void render_part(int32_t *lr, uint32_t n, float gain)
                 fx_inline(ft[q], fs[q], fa[q], &fx_slot[t][q], tb, n);
                 if (anyr)                        /* (and on the take's part alone: they are not linear) */
                     fx_inline(ft[q], fs[q], fa[q], &recx[t][q], rb, n);
+            } else if (ft[q] >= FX_DJF) {        /* (Drum X's six: the same way) */
+                fx_inline2(ft[q], fs[q], fa[q], &fx_slot[t][q], tb, n);
+                if (anyr)
+                    fx_inline2(ft[q], fs[q], fa[q], &recx[t][q], rb, n);
             }
         for (i = 0; i < n; i++) {                /* LEVEL */
             g += (g_t - g) * 0.004f;

@@ -14,13 +14,16 @@
  * DELAY, REVERB run at 22.05 kHz, ECHO at 11.025 kHz (a tape's band): half and a quarter of the memory and the work.
  * Everything ends in the master's limiter (app.c). No randomness: the same knob, the same sound. */
 
-enum { FX_OFF, FX_DELAY, FX_ECHO, FX_REVERB, FX_TAPE, FX_ROBOT, FX_FLANGER, FX_DRIVE, FX_CHORUS, FX_LOFI, NFX };
+enum { FX_OFF, FX_DELAY, FX_ECHO, FX_REVERB, FX_TAPE, FX_ROBOT, FX_FLANGER, FX_DRIVE, FX_CHORUS, FX_LOFI,
+       FX_DJF, FX_SQUASH, FX_PUNCH, FX_PHASER, FX_SUB, FX_RING, NFX };   /* (Drum X: the last six are on the track, like OVERDRIVE) */
 static const char *const FX_NAME[NFX] = {"OFF", "DELAY", "ECHO", "REVERB", "TAPE SPEED", "ROBOT", "FLANGER", "OVERDRIVE",
-                                         "CHORUS", "LO-FI"};
+                                         "CHORUS", "LO-FI", "DJ FILTER", "SQUASH", "PUNCH", "PHASER", "SUB BOOST", "RING MOD"};
 /* what the knob's two sides are, for the screen */
 static const char *const FX_SIDE[NFX][2] = {{"", ""}, {"SLAP", "LONG"}, {"SHORT", "ENDLESS"}, {"ROOM", "HALL"},
                                             {"SLOW", "FAST"}, {"METAL", "ROBOT"}, {"DEEP", "SHARP"}, {"WARM", "FUZZ"},
-                                            {"WIDE", "WOBBLE"}, {"VINYL", "8-BIT"}};
+                                            {"WIDE", "WOBBLE"}, {"VINYL", "8-BIT"},
+                                            {"LOW PASS", "HI PASS"}, {"GLUE", "HARD"}, {"SOFT", "SNAP"}, {"SLOW", "FAST"},
+                                            {"TIGHT", "DEEP"}, {"GROWL", "BELL"}};
 #define FX_DEAD 3                        /* the knob: -FX_DEAD .. +FX_DEAD is off */
 #define FX_MAX (50 + FX_DEAD)
 
@@ -36,6 +39,7 @@ static float fx_amount(int32_t k, uint32_t *side)
 typedef struct {
     float lp, hp, hold;
     uint32_t cnt;
+    float z[3], ph;                      /* Drum X: the PHASER's three all-passes; a phase in turns (PHASER, RING MOD) */
 } fx_slot_t;
 static fx_slot_t fx_slot[8][2];
 static float tape_rate[8];               /* each track's play rate now (1: as recorded), gliding as a tape does */
@@ -94,6 +98,109 @@ static void fx_inline(uint32_t type, uint32_t side, float a, fx_slot_t *s, float
     }
 }
 
+/* Drum X's own effects on a track's block x (a the amount 0..1; the knob's left side 0, its right 1; all written for Drum X).
+ *   DJ FILTER  left a low-pass closing (18 kHz .. 400 Hz), right a high-pass opening (30 Hz .. 4 kHz); two poles
+ *   SQUASH     a compressor: left glue (slow release), right hard (fast), the level made up; a flat 1 at a rest
+ *   PUNCH      a transient shaper: a fast and a slow envelope; left takes the hit's front away, right sharpens it
+ *   PHASER     three all-passes swept by a slow (left, 0.3 Hz) or fast (right, 1.5 Hz) triangle, mixed half and half at most
+ *   SUB BOOST  the low end (left 90 Hz, right 55 Hz) squashed softly and added: the sound grows weight, not loudness at the top
+ *   RING MOD   the sound times a sine: left a growl (40 .. 160 Hz), right bells (300 Hz .. 3 kHz) */
+static void fx_inline2(uint32_t type, uint32_t side, float a, fx_slot_t *s, float *x, uint32_t n)
+{
+    uint32_t i;
+    if (type == FX_DJF) {
+        float lp = s->lp, hp = s->hp;
+        if (!side) {
+            const float c = 1.0f - fm_expf(-6.2831853f * 18000.0f * fm_exp2f(-a * 5.5f) * (1.0f / 44100.0f));
+            for (i = 0; i < n; i++) {
+                lp += c * (x[i] - lp);
+                hp += c * (lp - hp);
+                x[i] = hp;
+            }
+        } else {
+            const float c = 1.0f - fm_expf(-6.2831853f * 30.0f * fm_exp2f(a * 7.0f) * (1.0f / 44100.0f));
+            for (i = 0; i < n; i++) {
+                float y;
+                lp += c * (x[i] - lp);
+                y = x[i] - lp;
+                hp += c * (y - hp);
+                x[i] = y - hp;
+            }
+        }
+        s->lp = fm_flush(lp);
+        s->hp = fm_flush(hp);
+    } else if (type == FX_SQUASH) {
+        const float thr = 0.45f * fm_exp2f(-a * 3.5f), r = side ? 1.2f : 0.6f, mk = 1.0f + a * (side ? 2.2f : 1.4f);
+        const float rel = side ? 3.8e-4f : 1.9e-4f;
+        float e = s->hold;
+        for (i = 0; i < n; i++) {
+            const float ax = fm_fabsf(x[i]);
+            e += (ax > e ? 0.022f : rel) * (ax - e);
+            x[i] *= mk / (1.0f + r * (e > thr ? e / thr - 1.0f : 0.0f));
+        }
+        s->hold = fm_flush(e);
+    } else if (type == FX_PUNCH) {
+        const float k = (side ? 1.6f : -0.8f) * a;
+        float f = s->lp, sl = s->hp;
+        for (i = 0; i < n; i++) {
+            const float ax = fm_fabsf(x[i]);
+            float d, g;
+            f += 0.012f * (ax - f);
+            sl += 0.0007f * (ax - sl);
+            d = (f - sl) / (sl + 0.02f);
+            d = d > 1.0f ? 1.0f : d < -1.0f ? -1.0f : d;
+            g = 1.0f + k * d;
+            x[i] *= g < 0.15f ? 0.15f : g;
+        }
+        s->lp = fm_flush(f);
+        s->hp = fm_flush(sl);
+    } else if (type == FX_PHASER) {
+        const float rate = (side ? 1.5f : 0.3f) * (1.0f / 44100.0f);
+        float ph = s->ph, z0 = s->z[0], z1 = s->z[1], z2 = s->z[2];
+        const float mixw = 0.5f * a;
+        float w, c;
+        ph += rate * (float)n * 0.5f;                    /* the sweep's place in the middle of the block */
+        ph -= fm_floorf(ph);
+        w = 6.2831853f * 350.0f * fm_exp2f(1.8f * (ph < 0.5f ? 4.0f * ph - 1.0f : 3.0f - 4.0f * ph)) * (1.0f / 44100.0f);
+        c = (1.0f - w) / (1.0f + w);
+        for (i = 0; i < n; i++) {
+            float y = x[i], u;
+            u = c * y + z0; z0 = y - c * u; y = u;
+            u = c * y + z1; z1 = y - c * u; y = u;
+            u = c * y + z2; z2 = y - c * u; y = u;
+            x[i] = x[i] * (1.0f - mixw) + y * mixw;
+        }
+        ph += rate * (float)n * 0.5f;
+        ph -= fm_floorf(ph);
+        s->ph = ph;
+        s->z[0] = fm_flush(z0);
+        s->z[1] = fm_flush(z1);
+        s->z[2] = fm_flush(z2);
+    } else if (type == FX_SUB) {
+        const float c = 1.0f - fm_expf(-6.2831853f * (side ? 55.0f : 90.0f) * (1.0f / 44100.0f));
+        float lp = s->lp, hp = s->hp;
+        for (i = 0; i < n; i++) {
+            float u;
+            lp += c * (x[i] - lp);
+            hp += c * (lp - hp);
+            u = hp * 3.0f;
+            x[i] += a * 1.4f * (u / (1.0f + fm_fabsf(u))) * 0.7f;
+        }
+        s->lp = fm_flush(lp);
+        s->hp = fm_flush(hp);
+    } else if (type == FX_RING) {
+        const float f = side ? 300.0f * fm_exp2f(a * 3.3f) : 40.0f * fm_exp2f(a * 2.0f), d = f * (1.0f / 44100.0f);
+        const float m = a * 3.0f > 1.0f ? 1.0f : a * 3.0f;
+        float ph = s->ph;
+        for (i = 0; i < n; i++) {
+            ph += d;
+            ph -= fm_floorf(ph);
+            x[i] = x[i] * (1.0f - m) + x[i] * fm_sin_turns(ph) * m * 1.3f;
+        }
+        s->ph = ph;
+    }
+}
+
 /* TAPE SPEED: the rate a knob asks for. Left slows, as a hand on the reel, to a stop at the very end; right speeds up
  * to twice */
 static float fx_tape_target(uint32_t side, float a)
@@ -105,7 +212,7 @@ static float fx_tape_target(uint32_t side, float a)
 
 /* ---------------------------------------------------------------- the buses --- */
 enum { BUS_DLY, BUS_ECH = 2, BUS_REV = 4, BUS_ROB = 6, BUS_FLA = 8, BUS_CHO = 10, NBUS = 12 };   /* + 1: the right side */
-static const int8_t FX_BUS[NFX] = {-1, BUS_DLY, BUS_ECH, BUS_REV, -1, BUS_ROB, BUS_FLA, -1, BUS_CHO, -1};
+static const int8_t FX_BUS[NFX] = {-1, BUS_DLY, BUS_ECH, BUS_REV, -1, BUS_ROB, BUS_FLA, -1, BUS_CHO, -1, -1, -1, -1, -1, -1, -1};
 
 #define DLY_SLAP 2205u                   /* 100 ms at 22.05 kHz */
 #define DLY_LONG_MAX 8400u
@@ -394,7 +501,7 @@ static void fx_buses(float *l, float *r, uint32_t n, float step_frames, float *r
 static float fx_send(uint32_t type, uint32_t side, float a, const float *y, uint32_t n, const float *ty)
 {
     static const float SEND[NFX][2] = {{0, 0}, {0.85f, 0.80f}, {0.90f, 0.85f}, {0.80f, 0.75f}, {0, 0}, {1.0f, 1.0f},
-                                       {1.0f, 1.0f}, {0, 0}, {0.65f, 0.9f}, {0, 0}};
+                                       {1.0f, 1.0f}, {0, 0}, {0.65f, 0.9f}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
     uint32_t b = (uint32_t)FX_BUS[type] + side, i;
     float g = a * SEND[type][side], *in = bus_in[b];
     if (!fxb[b].fed) {

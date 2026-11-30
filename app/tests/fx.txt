@@ -30,13 +30,13 @@ expect page 1
 tap FX
 wait 60
 expect page 2
-# the list stops at its ends: OFF .. LO-FI
+# the list stops at its ends: OFF .. RING MOD
 turn K1 -3
 wait 40
 expect fxa 0
 turn K1 30
 wait 40
-expect fxa 9
+expect fxa 15
 turn K1 -30
 wait 40
 expect fxa 0
