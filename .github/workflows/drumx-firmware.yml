@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   build:
@@ -30,6 +32,10 @@ jobs:
       - name: Toolchain (JieLi clang, AC79 SDK files, Python, screen reader)
         run: |
           for i in 1 2 3; do sh base/tools/setup_toolchain.sh --only uv,python,jieli,ac79-sdk,fm1-reader && break; sleep 30; done
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
 
       - name: Simulator tests
         run: |
@@ -57,3 +63,36 @@ jobs:
             app/build/*.fwsc
             app/build/firmware.json
             build.log
+
+      # The firmware in the browser (the web emulator) and the web installer: tools/build.py --web, then make_site.py.
+      # The site is also kept as a plain artifact, in case Pages refuses this branch.
+      - name: Web emulator and installer site
+        run: |
+          base/.venv/bin/python base/tools/build.py app --web
+          base/.venv/bin/python base/tools/make_site.py app "app/build/drumx-${{ steps.b.outputs.ver }}.fwsc" "${{ steps.b.outputs.ver }}" site
+          ls site site/emu | head -40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drumx-site-${{ steps.b.outputs.ver }}
+          path: site
+
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
