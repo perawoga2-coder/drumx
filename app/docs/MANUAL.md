@@ -1,21 +1,35 @@
-# STACK manual
+# Drum X manual
 
-STACK is a firmware for the M-VAVE FM-1, made by Maker Hip. This manual is for version 4.10-beta.
+Drum X is a firmware for the M-VAVE FM-1, made by Maker Hip, grown from STACK. This manual is STACK's, still true for the
+parts Drum X keeps (tracks, knobs, pages, looper, PERFORM, MIDI); it is updated as Drum X settles. What Drum X adds is first.
 
-![The start screen: psychedelic mushrooms drawn in letters](img/cover.png)
+## What Drum X adds
+
+- **Sounds:** 89 built-in sounds: 67 drums and percussion, then 16 basses (the last six are Drum X's own: FAT SAW, REESE,
+  SQR FAT, PSY ROLL, SUB 808, ACID 303). The list is in `SOUNDS.md`. Drums play once at their own pitch.
+- **Pattern slots (4):** hold **SEQ** for 5 seconds. The header shows `SLOT 1/4`. Turn **KNOB 4** to pick a slot. While it plays
+  the change comes at the next bar (`SLOT 1>3`); stopped, at once. Each slot keeps the steps, notes and length of all eight
+  tracks; sounds and effects are shared. Any page button ends the mode. SAVE keeps all four slots; holding SAVE 2 seconds
+  clears the song and its slots.
+- **Hi-hat helper:** select a hi-hat track, hold **ARP** for 5 seconds. The header shows `HAT DNB D2`. **KNOB 1** picks the
+  style: DNB (174 BPM), PSYTRANCE (145 BPM), PSY AMBIENT (100 BPM); **KNOB 2** the density, 1 to 4. The hats are laid on the
+  track at once (every page that plays). Any page button ends the mode. With a clock coming in, the tempo stays.
+- **Effects (15):** the six new ones, on the FX page like the others: DJ FILTER (left low-pass, right high-pass), SQUASH
+  (compressor: glue / hard), PUNCH (transient shaper: soft / snap), PHASER (slow / fast), SUB BOOST (tight / deep), RING MOD
+  (growl / bell).
 
 ## Read this first
 
 - **This is a beta.** Not everything is finished. Some things may go wrong. Please tell us what you find.
 - **Do not hold REC when you switch the FM-1 on.** Do not hold OCT− and OCT+ together when you switch it on.
-  Those key holds belong to the FM-1's start-up and update system, not to STACK.
+  Those key holds belong to the FM-1's start-up and update system, not to Drum X.
 - **The loop is gone when you switch off.** It is never saved. To keep it, record it into Burger Studio.
 - **Samples sent from Burger Studio may be gone after you switch off.** Send them again if a track shows EMPTY.
-- **Your song is saved only when you press SAVE.** STACK never saves by itself.
+- **Your song is saved only when you press SAVE.** Drum X never saves by itself.
 
 ## The idea
 
-STACK has eight tracks. Each track plays one sound. You pick a track, pick its sound, and play it with the keys.
+Drum X has eight tracks. Each track plays one sound. You pick a track, pick its sound, and play it with the keys.
 A 16-step sequencer plays the tracks for you. Press REC and the looper records what you play, on track 8 or 7.
 
 ## The play page
@@ -404,7 +418,7 @@ Burger Studio is Maker Hip's app. It sends samples to the FM-1 over the USB cabl
 
 ## VACUUM: the whole song into Burger Studio
 
-Burger Studio can pull your whole STACK song off the FM-1: all eight tracks with their sounds, knobs and steps, the
+Burger Studio can pull your whole Drum X song off the FM-1: all eight tracks with their sounds, knobs and steps, the
 tempo, the time signature, the swing, the pages (since 4.16; Burger Studio 3.64 reads them), and the loop (and
 which track holds it, 7 or 8).
 
@@ -457,7 +471,7 @@ track is a little brighter.
 | bottom left | MELODY | yellow | KEYS, PAD and LEAD sounds |
 | bottom right | SOUND | purple | FX sounds, other percussion, your samples, the loop |
 
-Across the top: STACK, the version and the tempo.
+Across the top: Drum X, the version and the tempo.
 
 - Press any button or turn any knob to go back. That first touch only brings the page back. It changes nothing.
 - The keys still play while the mushrooms show.

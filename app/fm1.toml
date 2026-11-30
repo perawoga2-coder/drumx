@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
-# STACK's build settings (base/tools/build.py)
+# Drum X's build settings (base/tools/build.py)
 name = "drumx"                 # the build's files: stack.fwsc, stack-X.Y.Z.fwsc, stack_host
-id_prefix = "FM-1_35"               # PROVISIONAL (not yet checked against the known FM-1 identities); never FM-1_34 (STACK)
+id_prefix = "FM-1_8731"             # Drum X's identity, picked as an unusual number (others use e.g. 34, 102, 920); never FM-1_34 (STACK). Not changed once there is a release
 usb_manufacturer = "Maker Hip"
 usb_product = "DRUM X FM-1"
 o2 = []
@@ -19,9 +19,9 @@ title = "DRUM X"
 tagline = "Drums, Bass, Loops."
 repo = "https://github.com/perawoga2-coder/drumx"
 licence = "MPL-2.0"
-credits = "Built on fm1-base and felucca-bsp (MPL-2.0), from Felucca by Leo Kuroshita (Hugelton Instruments). Sounds: Maker Hip's own Rock kit and FM bank; the Hugelton Sample Pack by Leo Kuroshita (CC0); Versilian Studios VCSL (CC0); audio rendered from Felucca's presets, with thanks to Leo Kuroshita."
+credits = "Built on fm1-base and felucca-bsp (MPL-2.0), from Felucca by Leo Kuroshita (Hugelton Instruments), and on Maker Hip's STACK. Sounds: Drum X's own synthesized drums, percussion and basses (CC0); Maker Hip's own Rock kit and FM bank; the Hugelton Sample Pack by Leo Kuroshita (CC0); Versilian Studios VCSL (CC0); audio rendered from Felucca's presets, with thanks to Leo Kuroshita."
 author = "Maker Hip"
-description = "A public beta: not everything is finished, the loop and the app's samples are not kept at power-off; SAVE keeps the song. Eight tracks, each one sound from 69 built-in sounds or a sample sent from the Burger Studio app; per track a DJ filter, a 3-band EQ, envelope, LFO, sample edit, arpeggiator and two effects; a 16-step sequencer with swing, time signature and tempo; a one-button looper on REC (up to 8 s, it moves between tracks 8 and 7); PERFORM effects on everything (hold SEL); MIDI clock out or in over USB and Bluetooth MIDI; a limiter on the output. Please report what goes wrong."
+description = "A public beta: not everything is finished, the loop and the app's samples are not kept at power-off; SAVE keeps the song and its four pattern slots. Drums first: 89 built-in sounds (67 drums and percussion, 16 basses), eight tracks, a step sequencer of up to 64 steps with four pattern slots (hold SEQ 5 s), a hi-hat helper for drum and bass, psytrance and psy ambient (hold ARP 5 s), per track a DJ filter, a 3-band EQ, envelope, LFO, sample edit, arpeggiator and two effects from 15 (delay, echo, reverb, tape, robot, flanger, overdrive, chorus, lo-fi, DJ filter, squash, punch, phaser, sub boost, ring mod); a one-button looper on REC (up to 8 s); PERFORM effects (hold SEL); MIDI clock out or in over USB and Bluetooth MIDI; a limiter on the output. Please report what goes wrong."
 tags = ["groovebox", "sampler"]
 install = "https://perawoga2-coder.github.io/drumx/install/"
 site = "https://perawoga2-coder.github.io/drumx/"
