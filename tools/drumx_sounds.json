@@ -214,8 +214,9 @@
    "from": "synth",
    "file": "china.wav",
    "rate": 22050,
-   "secs": 0.85,
-   "drum": 1
+   "secs": 0.65,
+   "drum": 1,
+   "tail": 0.08
   },
   {
    "cat": "DRUMS",
@@ -322,8 +323,9 @@
    "from": "synth",
    "file": "triangle.wav",
    "rate": 22050,
-   "secs": 0.8,
-   "drum": 1
+   "secs": 0.5,
+   "drum": 1,
+   "tail": 0.08
   },
   {
    "cat": "DRUMS",
@@ -394,8 +396,9 @@
    "from": "synth",
    "file": "chime.wav",
    "rate": 22050,
-   "secs": 1.0,
-   "drum": 1
+   "secs": 0.55,
+   "drum": 1,
+   "tail": 0.08
   },
   {
    "cat": "DRUMS",

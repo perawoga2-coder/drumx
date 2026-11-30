@@ -45,6 +45,7 @@ jobs:
         run: |
           VER=$(tr -d ' \r\n' < VERSION)   # the version is VERSION, nowhere else
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          set -o pipefail
           base/.venv/bin/python base/tools/build.py app --release "$VER" 2>&1 | tee build.log
           ls -la app/build/
           grep -iE "size|bytes|free|margin|pool" build.log || true

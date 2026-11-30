@@ -5,7 +5,7 @@ is made by `tools/make_drumx_kit.py` (CC0 1.0, from scratch) and stored by `tool
 `tools/drumx_sounds.json`. Every sound is audio only: no preset data and no code of another firmware. From
 Felucca only rendered audio is used, with credit: Felucca by Leo Kuroshita (Hügelton Instruments).
 
-89 sounds, 365.8 KiB (and 4488 B of decoder states): DRUMS 67, BASS 16, KEYS 1, PAD 2, LEAD 3.
+89 sounds, 355.6 KiB (and 4362 B of decoder states): DRUMS 67, BASS 16, KEYS 1, PAD 2, LEAD 3.
 Stored as IMA ADPCM (4 bits a sample) or, the single cycles, 16-bit PCM; mono. Every sound is brought to the same
 loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its own peak at -1.0 dBFS at most.
 
@@ -55,7 +55,7 @@ loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its ow
 | 42 | DRUMS | RIDE 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `ride_909.wav` | 22050 Hz | 0.90 s |
 | 43 | DRUMS | CRASH 909 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `crash_909.wav` | 22050 Hz | 1.00 s |
 | 44 | DRUMS | SPLASH | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `splash.wav` | 22050 Hz | 0.55 s |
-| 45 | DRUMS | CHINA | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `china.wav` | 22050 Hz | 0.85 s |
+| 45 | DRUMS | CHINA | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `china.wav` | 22050 Hz | 0.65 s |
 | 46 | DRUMS | TOM LOW | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_low.wav` | 22050 Hz | 0.60 s |
 | 47 | DRUMS | TOM MID | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_mid.wav` | 22050 Hz | 0.55 s |
 | 48 | DRUMS | TOM HIGH | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tom_high.wav` | 22050 Hz | 0.45 s |
@@ -67,7 +67,7 @@ loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its ow
 | 54 | DRUMS | CLAVES | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `claves.wav` | 22050 Hz | 0.15 s |
 | 55 | DRUMS | BLOCK HI | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `block_hi.wav` | 22050 Hz | 0.14 s |
 | 56 | DRUMS | BLOCK LO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `block_lo.wav` | 22050 Hz | 0.16 s |
-| 57 | DRUMS | TRIANGLE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `triangle.wav` | 22050 Hz | 0.80 s |
+| 57 | DRUMS | TRIANGLE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `triangle.wav` | 22050 Hz | 0.50 s |
 | 58 | DRUMS | SHAKER | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `shaker.wav` | 22050 Hz | 0.20 s |
 | 59 | DRUMS | CABASA | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `cabasa.wav` | 22050 Hz | 0.14 s |
 | 60 | DRUMS | TAMBOURINE | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `tambourine.wav` | 22050 Hz | 0.34 s |
@@ -75,7 +75,7 @@ loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its ow
 | 62 | DRUMS | AGOGO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `agogo.wav` | 22050 Hz | 0.50 s |
 | 63 | DRUMS | GUIRO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `guiro.wav` | 22050 Hz | 0.32 s |
 | 64 | DRUMS | FINGER SNAP | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `finger_snap.wav` | 22050 Hz | 0.12 s |
-| 65 | DRUMS | CHIME | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `chime.wav` | 22050 Hz | 1.00 s |
+| 65 | DRUMS | CHIME | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `chime.wav` | 22050 Hz | 0.55 s |
 | 66 | DRUMS | WATER DROP | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `water_drop.wav` | 22050 Hz | 0.35 s |
 | 67 | DRUMS | BAMBOO | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `bamboo.wav` | 22050 Hz | 0.30 s |
 | 68 | BASS | SUB BASS | Audio rendered by Maker Hip from Felucca's presets (the Burger Studio app's Maker Bank) | rendered audio, with credit to Felucca by Leo Kuroshita (Hügelton Instruments) | `Sub Bass C3.flac` | 22050 Hz | 0.43 s |
