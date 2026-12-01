@@ -80,40 +80,40 @@ turn PRESET 17
 wait 80
 expect sound 23
 expect city_grp 0
-turn PRESET 7
+turn PRESET 6
 wait 60
-expect sound 30
+expect sound 29
 expect city_grp 1
-turn PRESET 14
+turn PRESET 12
 wait 60
-expect sound 44
+expect sound 41
 expect city_grp 2
 turn PRESET 10
 wait 60
-expect sound 54
+expect sound 51
 expect city_grp 5
 turn PRESET 10
 wait 60
-expect sound 64
+expect sound 61
 expect city_grp 1
 # the PIANO (KEYS) and a wave (VOX HG, a PAD) are MELODY; the bass list is BASS; a hand drum is SOUND
 turn PRESET 20
 wait 80
-expect sound 84
+expect sound 81
 expect city_grp 4
 turn PRESET 1
 wait 60
-expect sound 85
+expect sound 82
 expect city_grp 4
 turn PRESET -16
 wait 60
-expect sound 69
+expect sound 66
 expect city_grp 3
 turn PRESET -20
 wait 60
-expect sound 49
+expect sound 46
 expect city_grp 5
-turn PRESET -49
+turn PRESET -46
 wait 120
 expect sound 0
 expect city_grp -1

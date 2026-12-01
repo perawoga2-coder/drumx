@@ -53,7 +53,7 @@ wait 40
 turn ALGO -2
 wait 60
 expect track 5
-expect sound 84
+expect sound 81
 # --- REC with the transport stopped (the FM-1 leads): the take starts at the press, and the transport with it
 # (bar 1 is the press, Start goes out); the first layer is track 8's
 expect sounded7 >-1
@@ -117,6 +117,8 @@ tap OCT-
 wait 30
 release GLO
 wait 30
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
+wait 30
 tap GLO
 wait 30
 wait 200
@@ -154,6 +156,8 @@ wait 30
 tap OCT-
 wait 30
 release GLO
+wait 30
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
 wait 30
 tap GLO
 wait 30
@@ -351,6 +355,8 @@ expect playing 1
 release GLO
 wait 30
 expect octave 0
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
+wait 30
 tap GLO
 wait 30
 expect page 0
@@ -363,6 +369,8 @@ expect msg_ONLY_1_LAYER_CAN_BE_UNDONE 0
 expect loop_layers 3
 release GLO
 wait 30
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
+wait 30
 tap GLO
 wait 30
 expect octave 0
@@ -374,6 +382,8 @@ wait 30
 tap OCT-
 wait 60
 release GLO
+wait 30
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
 wait 30
 tap GLO
 wait 30
@@ -431,6 +441,8 @@ tap OCT-
 wait 100
 expect msg_TAKE_CANCELLED 0
 release GLO
+wait 30
+tap GLO   # (4.20: GLO has a page 2: one more press leaves it)
 wait 30
 tap GLO
 wait 100
@@ -618,7 +630,7 @@ expect clk_bpm10 1200
 # --- no seams: a note held right across a take's two ends and the loop's point (the organ)
 turn PRESET -14
 wait 60
-expect sound 70
+expect sound 67
 wav looper_seam.wav
 key 7 down 100
 wait 600
@@ -819,7 +831,7 @@ wait 40
 turn ALGO 3
 wait 40
 expect track 4
-expect sound 68
+expect sound 65
 tap OCT-
 wait 40
 tap REC
@@ -986,7 +998,7 @@ wait 60
 expect track 5
 turn PRESET -12
 wait 60
-expect sound 72
+expect sound 69
 press REC
 wait 30
 release REC
