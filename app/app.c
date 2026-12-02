@@ -752,7 +752,7 @@ static void midi_in(void)                    /* audio interrupt: MIDI in plays t
     while (ck_midi_in(&pkt, &stamp, &port)) {
         uint32_t st = (pkt >> 8) & 0xFFu, d1 = (pkt >> 16) & 0x7Fu, d2 = pkt >> 24;
         if (st >= 0xF0u) {                   /* the clock, Start, Continue, Stop, Song Position: from USB or Bluetooth */
-            if (port == PORT_USB || port == PORT_BLE)
+            if ((port == PORT_USB && !usb_host_on) || port == PORT_BLE)   /* (a MOTHER leads: its device's clock is not followed) */
                 ck_midi(st, d1, d2 & 0x7Fu, stamp, port);
         } else if ((st & 0xF0u) == 0x90u && d2)
             voice_start(ui_sel_isr, d1, d2, 0, 0, 0);
@@ -1604,7 +1604,7 @@ static void slots_reset(void);
 static void defaults(void)
 {
     /* tracks 1..6 start with a built-in sound, 7 and 8 empty; the names are looked up, so the list may change */
-    static const char *const START[NTRK] = {"KICK ROCK", "SNARE ROCK", "HAT ROCK", "SUB BASS", "WOW BASS", "SQR BASS", 0, 0};
+    static const char *const START[NTRK] = {"KICK ROCK", "SNARE ROCK", "HAT ROCK", "SUB BASS", "PIANO", "SQR BASS", 0, 0};
     uint32_t t, i, k;
     for (t = 0; t < NTRK; t++) {
         trk[t].sound = 0;
@@ -3398,11 +3398,11 @@ static void draw_knobs(void)                 /* the four knobs of the selected t
     cv_begin(240, 52, C_BLACK);
     cv_rect(0, 0, 240, 1, C_LINE);
     if (ui.page >= PAGE_EDIT) {              /* the EDIT, ARP, GLO and EQ pages: their four knobs and their values */
-        static const char *const N4[5][4] = {{"START", "REVERSE", "LOOP", "LENGTH"}, {"RATE", "MODE", "OCTAVE", "GATE"},
+        static const char *const N4[6][4] = {{"START", "REVERSE", "LOOP", "LENGTH"}, {"RATE", "MODE", "OCTAVE", "GATE"},
                                              {"SWING", "FIT", "TIME SIG", "TEMPO"}, {"BLUETOOTH", "PLAY MODE", "LENGTH", "LATCH"},
-                                             {"LOW", "MID", "MID FREQ", "HIGH"}};
-        static const char *const BACK[5] = {"EDIT: PAGE 2", "ARP: BACK TO THE TRACKS", "EDIT: BACK TO THE TRACKS",
-                                            "GLO: BACK   REC: DISCONNECT", "FX: BACK TO THE TRACKS"};
+                                             {"LOW", "MID", "MID FREQ", "HIGH"}, {"USB", "USB NOTES", "", ""}};
+        static const char *const BACK[6] = {"EDIT: PAGE 2", "ARP: BACK TO THE TRACKS", "EDIT: BACK TO THE TRACKS",
+                                            "GLO: PAGE 2   REC: DISCONNECT", "FX: BACK TO THE TRACKS", "GLO: BACK TO THE TRACKS"};
         const uint32_t pg = PG4(ui.page);
         char w4[4][28];
         page_words(pg, w4, 0);
@@ -3651,9 +3651,9 @@ static void draw_lfo(void)
  * words and a line that shows where the knob stands */
 static void draw_page4(uint32_t pg)
 {
-    static const char *const NAME[5][4] = {{"START", "REVERSE", "LOOP", "LENGTH"}, {"RATE", "MODE", "OCTAVE", "GATE"},
+    static const char *const NAME[6][4] = {{"START", "REVERSE", "LOOP", "LENGTH"}, {"RATE", "MODE", "OCTAVE", "GATE"},
                                            {"SWING", "FIT", "TIME SIG", "TEMPO"}, {"BLUETOOTH", "PLAY MODE", "LENGTH", "PERFORM LATCH"},
-                                           {"EQ LOW", "EQ MID", "MID FREQ", "EQ HIGH"}};
+                                           {"EQ LOW", "EQ MID", "MID FREQ", "EQ HIGH"}, {"USB", "USB NOTES", "", ""}};
     const track_t *tr = &trk[ui.sel];
     const sound_t *snd = list_sound(tr->sound);
     const uint32_t t8 = !pg && on_t8l();

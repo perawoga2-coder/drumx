@@ -5,7 +5,7 @@ is made by `tools/make_drumx_kit.py` (CC0 1.0, from scratch) and stored by `tool
 `tools/drumx_sounds.json`. Every sound is audio only: no preset data and no code of another firmware. From
 Felucca only rendered audio is used, with credit: Felucca by Leo Kuroshita (Hügelton Instruments).
 
-88 sounds, 355.6 KiB (and 4362 B of decoder states): DRUMS 67, BASS 16, PAD 2, LEAD 3.
+89 sounds, 355.6 KiB (and 4362 B of decoder states): DRUMS 67, BASS 16, KEYS 1, PAD 2, LEAD 3.
 Stored as IMA ADPCM (4 bits a sample) or, the single cycles, 16-bit PCM; mono. Every sound is brought to the same
 loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its own peak at -1.0 dBFS at most.
 
@@ -94,11 +94,12 @@ loudness (ITU-R BS.1770 K-weighting, the loudest 100 ms at -15.5 dB) with its ow
 | 81 | BASS | PSY ROLL | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `psy_roll.wav` | 22050 Hz | 0.20 s |
 | 82 | BASS | SUB 808 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `sub_808.wav` | 22050 Hz | 0.50 s |
 | 83 | BASS | ACID 303 | Drum X's own synthesized kit (tools/make_drumx_kit.py) | CC0 1.0 | `acid_303.wav` | 22050 Hz | 0.28 s |
-| 84 | PAD | VOX HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W VOX.wav` | 32000 Hz | 0.01 s |
-| 85 | PAD | GLASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W GLASS.wav` | 32000 Hz | 0.01 s |
-| 86 | LEAD | BRASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W BRASS.wav` | 32000 Hz | 0.01 s |
-| 87 | LEAD | REED HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W REED.wav` | 32000 Hz | 0.01 s |
-| 88 | LEAD | ORGAN HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W ORGAN.wav` | 32000 Hz | 0.01 s |
+| 84 | KEYS | PIANO | Versilian Studios VCSL by Sam Gossner | CC0 1.0 | `PIANO/03_GPiano_sus_C4_v2_rr1_Player.wav` | 22050 Hz | 1.00 s |
+| 85 | PAD | VOX HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W VOX.wav` | 32000 Hz | 0.01 s |
+| 86 | PAD | GLASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W GLASS.wav` | 32000 Hz | 0.01 s |
+| 87 | LEAD | BRASS HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W BRASS.wav` | 32000 Hz | 0.01 s |
+| 88 | LEAD | REED HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W REED.wav` | 32000 Hz | 0.01 s |
+| 89 | LEAD | ORGAN HG | The Hügelton Sample Pack by Leo Kuroshita (Hügelton Instruments) | CC0 1.0 | `W ORGAN.wav` | 32000 Hz | 0.01 s |
 
 Sources:
 

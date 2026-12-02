@@ -5,7 +5,7 @@ wait 2200
 turn ALGO 4
 wait 30
 expect track 5
-expect sound 72
+expect sound 84
 # FX opens the page and goes back; SEQ from it goes to the steps
 tap FX
 wait 60
@@ -645,7 +645,7 @@ wavstop
 expect fxak -53
 turn PRESET 14
 wait 60
-expect sound 72
+expect sound 84
 # and with the tape stopped a key gives nothing
 wav fx_tape_stopped.wav
 peakreset

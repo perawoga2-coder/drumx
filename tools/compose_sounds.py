@@ -15,7 +15,7 @@ import re, sys
 KEEP_OLD_FIRST = ["DRUMS"]
 KEEP_OLD_LAST = ["BASS"]
 # the single cycles (512 B each, the waves a synth bass will be made from in a later round), after the bass
-KEEP_OLD_KEYS = []              # PIANO removed (0.07): its 11 KB freed for the USB host mode; EDIT tests use WOW BASS
+KEEP_OLD_KEYS = ["PIANO"]       # one long (1 s) held-key sound: the EDIT page tests of STACK are written for it
 KEEP_OLD_CYCLES = ["VOX HG", "GLASS HG", "BRASS HG", "REED HG", "ORGAN HG"]
 
 

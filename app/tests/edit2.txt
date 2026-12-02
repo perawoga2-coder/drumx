@@ -2,7 +2,7 @@
 #   app/build/host/stack_host app/tests/edit2.txt app/build/host
 master 4096
 wait 2200
-# WOW BASS on track 5 (0.07: was PIANO)
+# the piano on track 5
 turn ALGO 4
 wait 40
 expect track 5

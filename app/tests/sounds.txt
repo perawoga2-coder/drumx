@@ -583,6 +583,13 @@ key w4 down 100
 wait 450
 key w4 up
 wait 350
+turn PRESET 1
+wait 30
+expect sound 89
+key w4 down 100
+wait 450
+key w4 up
+wait 350
 wavstop
 expect lim_clips 0
 shot last_sound.png
