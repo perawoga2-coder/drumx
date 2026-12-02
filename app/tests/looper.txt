@@ -53,7 +53,7 @@ wait 40
 turn ALGO -2
 wait 60
 expect track 5
-expect sound 84
+expect sound 72
 # --- REC with the transport stopped (the FM-1 leads): the take starts at the press, and the transport with it
 # (bar 1 is the press, Start goes out); the first layer is track 8's
 expect sounded7 >-1

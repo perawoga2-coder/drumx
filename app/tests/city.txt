@@ -96,7 +96,7 @@ turn PRESET 10
 wait 60
 expect sound 64
 expect city_grp 1
-# the PIANO (KEYS) and a wave (VOX HG, a PAD) are MELODY; the bass list is BASS; a hand drum is SOUND
+# VOX HG and GLASS HG (PADs) are MELODY (0.07: PIANO removed); the bass list is BASS; a hand drum is SOUND
 turn PRESET 20
 wait 80
 expect sound 84

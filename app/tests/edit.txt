@@ -2,14 +2,14 @@
 #   app/build/host/stack_host app/tests/edit.txt app/build/host
 master 4096
 wait 2200
-# the piano on track 5: a second long, played once
+# WOW BASS on track 5 (0.07: was PIANO): looped, 0.65 s, played until let go
 turn ALGO 4
 wait 40
 expect track 5
-expect sound 84
-# --- a held key holds on (4.03): the piano is a second long; held 3 s it still sounds (a short loop late in it);
+expect sound 72
+# --- a held key holds on (4.03): WOW BASS loops; held 3 s it still sounds;
 # let go, its tail plays out and it ends
-wav edit_sustain_piano.wav
+wav edit_sustain_bass.wav
 key w4 down 100
 wait 2500
 expect voices 1

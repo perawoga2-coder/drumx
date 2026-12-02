@@ -2,6 +2,12 @@
 > อ่านก่อนเริ่มงานทุกครั้ง อัปเดตท้ายทุกรอบ
 
 ## รุ่นล่าสุด
+- 0.07-beta (รอบ 7: USB host mode) — สาขา ccr-drumx-web (ต่อจาก CI)
+  - USB host mode (พอร์ตจาก STACK 4.20–4.21): GLO หน้า 2 (กด GLO สองครั้ง) K1 USB = SLAVE (device, เริ่มต้น) / MOTHER (host); MOTHER ส่งคล็อก + โน้ตปุ่ม + โน้ตแพตเทิร์น (แทร็ก n = ช่อง MIDI n) ไปอุปกรณ์ที่ต่อ; K2 USB NOTES = ตอนเป็น SLAVE ส่งโน้ตทาง USB ด้วย (ปิดตอนเริ่ม); กด GLO อีกครั้ง = กลับ
+  - ตัดเสียง PIANO ออก (11 KB) เพื่อให้ USB host ลง → 88 เสียง (จาก 89); แทร็ก 5 เริ่มที่ WOW BASS แทน; เทส EDIT ใช้ WOW BASS
+  - เทส: tests/usbhost.txt ใหม่; เทสอื่นปรับ index เสียงตาม; dump.txt สร้างใหม่
+  - fm1.toml: `usb_host = true`; firmware.json: เพิ่ม `usb-midi-host` ใน features
+  - **ยังไม่ได้ตรวจ**: build ตัวจำลอง (ไม่มี fm1-base ในเครื่องนี้), CI, ขนาดภาพหลังเปิด usb_host, ทดสอบบน FM-1
 - CI + build เครื่องจริงผ่านครั้งแรก (สาขา ccr-drumx-ci, ต่อจากรอบ 6; ยังเป็น 0.06-beta)
   - `.github/workflows/drumx-firmware.yml`: build fm1-base ตามที่ปักไว้ → เทสตัวจำลองทุกไฟล์ใน app/tests + mirror_check → build ภาพเครื่อง (`--release`) → อัปโหลด .fwsc เป็น artifact; ล้มจริงเมื่อ build ไม่ผ่าน (pipefail)
   - ผลจริง: ภาพเครื่องแรก 589 220 B **เกินช่อง 581 564 B** → ตัดความยาวเสียงของผมเอง 3 ตัว (CHIME 1.0→0.55 s, TRIANGLE 0.8→0.5 s, CHINA 0.85→0.65 s) → **578 628 B (เหลือ 2 936 B)**; RAM .data+.bss 83 988/98 304 B; pool 336 796/344 064 B (เหลือ 7 268 B); เช็คอัตโนมัติของ base ผ่านทั้งหมด

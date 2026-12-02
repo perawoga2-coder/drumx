@@ -6,7 +6,7 @@ wait 600
 shot title.png
 expect track 1
 expect sound 1
-expect nlist 93
+expect nlist 92
 # power on, press a key, hear track 1 at once (a drum: every key the same hit)
 wav t1_kick.wav
 key 7 down 100
@@ -66,7 +66,7 @@ expect sound 77
 expect loop_own 0
 turn PRESET 7
 wait 60
-expect sound 84
+expect sound 72
 turn K1 -5
 turn K4 10
 wait 30
@@ -86,7 +86,7 @@ expect sound 0
 wait 1700
 turn PRESET 84
 wait 40
-expect sound 84
+expect sound 72
 expect cat 2
 # FILTER: off in the middle (seven detents), then low-pass left, high-pass right
 turn K2 3

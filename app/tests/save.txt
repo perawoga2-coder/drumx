@@ -166,7 +166,7 @@ wait 1200
 release SAVE
 wait 100
 shot save_cleared.png
-expect sound 84
+expect sound 72
 expect swing 50
 expect sig 2
 expect seq_len 16
@@ -180,7 +180,7 @@ turn ALGO -8
 wait 40
 turn ALGO 4
 wait 40
-expect sound 84
+expect sound 72
 expect swing 50
 expect clk_bpm10 1200
 # SAVE held while it plays: nothing is cleared
@@ -208,7 +208,7 @@ turn ALGO -8
 wait 40
 turn ALGO 4
 wait 40
-expect sound 84
+expect sound 72
 expect pitch 0
 expect seq_len 16
 expect clk_bpm10 1200
@@ -223,7 +223,7 @@ wait 40
 turn ALGO 4
 wait 40
 expect pitch 0
-expect sound 84
+expect sound 72
 # a song whose every value is out of range: each is brought inside, nothing breaks
 expect song_wild 0
 reboot
@@ -252,7 +252,7 @@ press SAVE
 wait 2300
 release SAVE
 wait 100
-expect sound 84
+expect sound 72
 # --- SAVE after the loop has moved to track 7 (4.04): the loop is never kept; tracks 7 and 8 come back with their
 # own sounds, levels and steps (the loop's own LEVEL is not track 7's)
 turn ALGO 2
