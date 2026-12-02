@@ -84,7 +84,7 @@ turn ALGO 4
 wait 40
 turn PRESET -14
 wait 60
-expect sound 70
+expect sound 69
 turn K2 -12
 wait 40
 tap FX

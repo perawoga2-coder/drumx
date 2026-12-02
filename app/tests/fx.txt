@@ -5,7 +5,7 @@ wait 2200
 turn ALGO 4
 wait 30
 expect track 5
-expect sound 84
+expect sound 83
 # FX opens the page and goes back; SEQ from it goes to the steps
 tap FX
 wait 60
@@ -625,7 +625,7 @@ expect fxak 0
 # the tape stopped by hand while a note sounds: the knob turned to the far left in steps
 turn PRESET -14
 wait 60
-expect sound 70
+expect sound 69
 wav fx_tape_stop_by_hand.wav
 key 7 down 100
 wait 500
@@ -645,7 +645,7 @@ wavstop
 expect fxak -53
 turn PRESET 14
 wait 60
-expect sound 84
+expect sound 83
 # and with the tape stopped a key gives nothing
 wav fx_tape_stopped.wav
 peakreset
@@ -663,9 +663,9 @@ turn ALGO 8
 wait 40
 expect track 8
 expect sound 0
-turn PRESET 68 20
+turn PRESET 67
 wait 60
-expect sound 68
+expect sound 67
 expect page 2
 tap FX
 wait 40
@@ -762,7 +762,7 @@ expect peak_db_min -15
 # HIGH -15 dB (a shelf over 5 kHz) on HAT ROCK: its peak lower
 turn K2 -6 20
 turn K3 16 20
-turn PRESET -65 20
+turn PRESET -64
 wait 60
 expect sound 3
 peakreset
@@ -782,10 +782,10 @@ wait 300
 expect peak_db_max -19
 # back at 0: no band runs again (every WAV of the other tests is bit for bit 4.05's)
 turn K4 15 20
-turn PRESET 65 20
+turn PRESET 64
 wait 1000
 expect eq4 0
-expect sound 68
+expect sound 67
 expect eq_runs >-1
 peakreset
 key w0 down 100

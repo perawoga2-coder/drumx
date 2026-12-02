@@ -5,7 +5,7 @@
   "author": "Maker Hip",
   "license": "MPL-2.0",
   "tagline": "Drums, Bass, Loops.",
-  "description": "A public beta: the loop and the app's samples are not kept at power-off; SAVE keeps the song. Eight tracks, 89 built-in sounds or a sample from the app; per track a DJ filter, 3-band EQ, envelope, LFO, sample edit, arpeggiator and two effects; a 16-step sequencer with swing and tempo; a looper on REC (up to 8 s); PERFORM effects (hold SEL); MIDI clock over USB and Bluetooth; USB host (MOTHER) or device (SLAVE) to link two FM-1s; a limiter. Please report what goes wrong.",
+  "description": "A public beta: the loop and the app's samples are not kept at power-off; SAVE keeps the song. Eight tracks, 83 built-in sounds or a sample from the app; per track a DJ filter, 3-band EQ, envelope, LFO, sample edit, arpeggiator and two effects; a 16-step sequencer with swing and tempo; a looper on REC (up to 8 s); PERFORM effects (hold SEL); MIDI clock over USB and Bluetooth; USB host (MOTHER) or device (SLAVE) to link two FM-1s; a limiter. Please report what goes wrong.",
   "tags": ["groovebox", "sampler"],
   "install": "https://perawoga2-coder.github.io/drumx/install/",
   "site": "https://perawoga2-coder.github.io/drumx/",

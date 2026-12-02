@@ -541,51 +541,9 @@ key w4 down 100
 wait 450
 key w4 up
 wait 350
-turn PRESET 1
-wait 30
-expect sound 77
-key w4 down 100
-wait 450
-key w4 up
-wait 350
 turn PRESET 7
 wait 30
-expect sound 84
-key w4 down 100
-wait 450
-key w4 up
-wait 350
-turn PRESET 1
-wait 30
-expect sound 85
-key w4 down 100
-wait 450
-key w4 up
-wait 350
-turn PRESET 1
-wait 30
-expect sound 86
-key w4 down 100
-wait 450
-key w4 up
-wait 350
-turn PRESET 1
-wait 30
-expect sound 87
-key w4 down 100
-wait 450
-key w4 up
-wait 350
-turn PRESET 1
-wait 30
-expect sound 88
-key w4 down 100
-wait 450
-key w4 up
-wait 350
-turn PRESET 1
-wait 30
-expect sound 89
+expect sound 83
 key w4 down 100
 wait 450
 key w4 up
@@ -596,17 +554,17 @@ shot last_sound.png
 # --- the low end (the band under ~150 Hz, dBFS, as every sound is at the same loudness): a kick and a sub bass have it,
 # a hat, a cymbal and the small percussion have none. (The noises WIND and RAIN of STACK's list are not in Drum X's.)
 expect snd_lo1 >-25
-expect snd_lo23 >-34
-expect snd_lo26 >-32
-expect snd_lo68 >-30
+expect snd_lo22 >-34
+expect snd_lo25 >-32
+expect snd_lo67 >-30
 # Drum X's own basses (round 4): the fat ones carry more under 150 Hz than STACK's
+expect snd_lo77 >-22
 expect snd_lo78 >-22
 expect snd_lo79 >-22
-expect snd_lo80 >-22
-expect snd_lo81 >-30
-expect snd_lo82 >-32
-expect snd_lo83 >-35
-expect snd_lo36 <-50
-expect snd_lo43 <-50
-expect snd_lo57 <-50
-expect snd_lo59 <-50
+expect snd_lo80 >-30
+expect snd_lo81 >-32
+expect snd_lo82 >-35
+expect snd_lo35 <-50
+expect snd_lo42 <-50
+expect snd_lo56 <-50
+expect snd_lo58 <-50

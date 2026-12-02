@@ -52,66 +52,59 @@ turn PRESET 2
 wait 40
 expect sound 9
 expect city_grp 2
-turn PRESET 1
-wait 40
-expect city_grp 2
 turn PRESET 3
 wait 40
-expect sound 13
+expect sound 12
 expect city_grp 1
 turn PRESET 2
 wait 40
-expect sound 15
+expect sound 14
 expect city_grp 5
 turn PRESET 1
 wait 40
 expect city_grp 1
 turn PRESET 6
 wait 40
-expect sound 22
+expect sound 21
 expect city_grp 5
-turn PRESET -16
+turn PRESET -15
 wait 60
 expect sound 6
 expect city_grp 2
 # Drum X's own drums by their names: a kick with the kick, a snare, a finger snap and the clap with the snare, a
 # cymbal (SPLASH) with the hi-hat, the claves (CLA, but not a CLAP) with SOUND
-turn PRESET 17
+turn PRESET 16
 wait 80
-expect sound 23
+expect sound 22
 expect city_grp 0
 turn PRESET 7
 wait 60
-expect sound 30
+expect sound 29
 expect city_grp 1
 turn PRESET 14
 wait 60
-expect sound 44
+expect sound 43
 expect city_grp 2
 turn PRESET 10
 wait 60
-expect sound 54
+expect sound 53
 expect city_grp 5
 turn PRESET 10
 wait 60
-expect sound 64
+expect sound 63
 expect city_grp 1
-# the PIANO (KEYS) and a wave (VOX HG, a PAD) are MELODY; the bass list is BASS; a hand drum is SOUND
+# the PIANO (KEYS) is MELODY; the bass list is BASS; a hand drum is SOUND (0.07: the single cycles are gone)
 turn PRESET 20
 wait 80
-expect sound 84
+expect sound 83
 expect city_grp 4
-turn PRESET 1
+turn PRESET -15
 wait 60
-expect sound 85
-expect city_grp 4
-turn PRESET -16
-wait 60
-expect sound 69
+expect sound 68
 expect city_grp 3
 turn PRESET -20
 wait 60
-expect sound 49
+expect sound 48
 expect city_grp 5
 turn PRESET -49
 wait 120
