@@ -2470,7 +2470,7 @@ static void knob_turn(uint32_t k, int32_t e)
             ui.hot = 2;
             ui.hot_t = plat_ms();
             if (to != (int32_t)seq_pages) {
-                char n[4];
+                char n[12];                 /* (0.07: was 4, "2 BARS" is 7) */
                 if (to > (int32_t)seq_pages)
                     seq_grow((uint32_t)to);
                 else
@@ -3340,7 +3340,7 @@ static void draw_tracks(void)                /* the play page: the eight tracks,
 static void draw_steps(void)                 /* the step page: the selected track's 16 steps, two rows of eight */
 {
     uint32_t i, drum;
-    char t[28], n[8];
+    char t[48], n[8];                  /* (0.07: t was 28, "4/4: WHITE KEYS 1-16, STEP ON / OFF" is 36) */
     const sound_t *s = list_sound(trk[ui.sel].sound);
     drum = s && (s->flags & SF_DRUM);
     cv_begin(240, 80, C_BLACK);
