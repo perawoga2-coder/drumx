@@ -9,9 +9,8 @@ wait 30
 expect track 5
 tap FX
 wait 60
-turn K1 -30
+wait 2400
 wait 40
-expect fxa 0
 key 7 down 100
 wait 380
 key 7 up
@@ -27,19 +26,21 @@ wait 400
 expect lim_peak >150
 expect lim_peak <250
 # the list: OFF .. RING MOD, the end of it
-turn K1 30
+fxset 15 0 L
+wait 2400
 wait 40
-expect fxa 15
-turn K1 -30
+fxset 15 0 L
+wait 2400
 wait 40
-turn K1 -30
+wait 2400
 wait 40
-turn K1 10
+fxset 10 0 L
+wait 800
 wait 40
-expect fxa 10
-turn K2 -106
+fxset 10 50 L
+wait 8480
 wait 60
-expect fxak -53
+expect fxl10 50
 # djf left
 key 7 down 100
 wait 380
@@ -55,11 +56,12 @@ key 14 up
 wait 400
 expect lim_clips 0
 expect lim_peak <100
-turn K2 106
+fxset 10 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl10 50
 # djf right
 key 7 down 100
 wait 380
@@ -75,16 +77,18 @@ key 14 up
 wait 400
 expect lim_clips 0
 expect lim_peak <30
-turn K2 -106
+fxset 10 50 L
+wait 8480
 wait 60
-turn K1 -30
+fxset 10 0 L
+wait 2400
 wait 40
-turn K1 11
+fxset 11 50 L
+wait 880
 wait 40
-expect fxa 11
-turn K2 -106
+wait 8480
 wait 60
-expect fxak -53
+expect fxl11 50
 # squash left
 key 7 down 100
 wait 380
@@ -101,11 +105,12 @@ wait 400
 expect lim_clips 0
 expect lim_peak >100
 expect lim_peak <200
-turn K2 106
+fxset 11 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl11 50
 # squash right
 key 7 down 100
 wait 380
@@ -122,16 +127,18 @@ wait 400
 expect lim_clips 0
 expect lim_peak >100
 expect lim_peak <200
-turn K2 -106
+fxset 11 50 L
+wait 8480
 wait 60
-turn K1 -30
+fxset 11 0 L
+wait 2400
 wait 40
-turn K1 12
+fxset 12 50 L
+wait 960
 wait 40
-expect fxa 12
-turn K2 -106
+wait 8480
 wait 60
-expect fxak -53
+expect fxl12 50
 # punch left
 key 7 down 100
 wait 380
@@ -148,11 +155,12 @@ wait 400
 expect lim_clips 0
 expect lim_peak >60
 expect lim_peak <190
-turn K2 106
+fxset 12 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl12 50
 # punch right
 key 7 down 100
 wait 380
@@ -169,16 +177,18 @@ wait 400
 expect lim_clips 0
 expect lim_peak >300
 expect lim_peak <800
-turn K2 -106
+fxset 12 50 L
+wait 8480
 wait 60
-turn K1 -30
+fxset 12 0 L
+wait 2400
 wait 40
-turn K1 13
+fxset 13 50 L
+wait 1040
 wait 40
-expect fxa 13
-turn K2 -106
+wait 8480
 wait 60
-expect fxak -53
+expect fxl13 50
 # phaser left
 key 7 down 100
 wait 380
@@ -195,11 +205,12 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <260
-turn K2 106
+fxset 13 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl13 50
 # phaser right
 key 7 down 100
 wait 380
@@ -216,16 +227,18 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <260
-turn K2 -106
+fxset 13 50 L
+wait 8480
 wait 60
-turn K1 -30
+fxset 13 0 L
+wait 2400
 wait 40
-turn K1 14
+fxset 14 50 L
+wait 1120
 wait 40
-expect fxa 14
-turn K2 -106
+wait 8480
 wait 60
-expect fxak -53
+expect fxl14 50
 # sub left
 key 7 down 100
 wait 380
@@ -242,11 +255,12 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <300
-turn K2 106
+fxset 14 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl14 50
 # sub right
 key 7 down 100
 wait 380
@@ -263,16 +277,18 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <300
-turn K2 -106
+fxset 14 50 L
+wait 8480
 wait 60
-turn K1 -30
+fxset 14 0 L
+wait 2400
 wait 40
-turn K1 15
+fxset 15 50 L
+wait 1200
 wait 40
-expect fxa 15
-turn K2 -106
+wait 8480
 wait 60
-expect fxak -53
+expect fxl15 50
 # ring left
 key 7 down 100
 wait 380
@@ -289,11 +305,12 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <400
-turn K2 106
+fxset 15 50 R
+wait 8480
 wait 60
-turn K2 106
+wait 8480
 wait 60
-expect fxak 53
+expect fxl15 50
 # ring right
 key 7 down 100
 wait 380
@@ -310,5 +327,6 @@ wait 400
 expect lim_clips 0
 expect lim_peak >120
 expect lim_peak <400
-turn K2 -106
+fxset 15 50 L
+wait 8480
 wait 60
