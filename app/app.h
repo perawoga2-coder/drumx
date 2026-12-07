@@ -6,7 +6,10 @@
 #include <stdint.h>
 #include "plat.h"
 
-#define APP_NAME "STACK"
+#define APP_NAME "STACK"                 /* the protocol's name (HELLO: the Burger Studio app reads it): never changes */
+#define APP_SHOW "DRUM X"                /* the name the screen shows: the header and the start message */
+#define APP_SHOW1 "DRUM"                 /* the title's two lines */
+#define APP_SHOW2 "X"
 #define APP_BIG_FONT FONT_M              /* the splash's name, the panel's screens: FONT_L's 20 KB given to the code (4.15) */
 #include "stack_version.h"               /* STACK_VERSION: stack/VERSION, by tools/gen_version.py at every build */
 #ifndef APP_VERSION                      /* (a release build passes the same, from the same file: --release) */

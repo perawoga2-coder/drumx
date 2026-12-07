@@ -3277,7 +3277,7 @@ static void draw_header(void)
         }
         }
     } else {
-        int32_t x = cv_text(6, 0, &FONT_B, APP_NAME, C_ORANGE);
+        int32_t x = cv_text(6, 0, &FONT_B, APP_SHOW, C_ORANGE);
         char sl[16];
         slot_text(sl);
         if (ui.hat_mode)
@@ -3846,7 +3846,8 @@ static void draw_title(void)                 /* in the tracks' place; the keys, 
     const felucca_font_t *big = &FONT_M;         /* (4.15: FONT_L is not built in: its 20 KB went to the code) */
     cv_begin(240, 80, C_BLACK);
     cover_band(0);
-    cv_text(116 + (124 - text_w(big, APP_NAME)) / 2, 40, big, APP_NAME, C_ORANGE);
+    cv_text(116 + (124 - text_w(big, APP_SHOW1)) / 2, 14, big, APP_SHOW1, C_ORANGE);   /* (0.11: its own name, on two lines) */
+    cv_text(116 + (124 - text_w(big, APP_SHOW2)) / 2, 44, big, APP_SHOW2, C_ORANGE);
     cv_blit(0, 28);
     cv_begin(240, 80, C_BLACK);
     cover_band(80);
@@ -4039,7 +4040,7 @@ void app_ui_init(void)
         plat_ble_enable(0);
     ui_sel_isr = ui.sel;
     ui.redraw = 1;
-    app_say("STACK", APP_VERSION);
+    app_say(APP_SHOW, APP_VERSION);
 }
 
 static void usb_host_frame(void)             /* 0.07: what the USB port says (a MOTHER's device), and a session's end */
