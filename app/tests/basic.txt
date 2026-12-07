@@ -6,7 +6,7 @@ wait 600
 shot title.png
 expect track 1
 expect sound 1
-expect nlist 87
+expect nlist 89
 # power on, press a key, hear track 1 at once (a drum: every key the same hit)
 wav t1_kick.wav
 key 7 down 100
@@ -55,7 +55,7 @@ wait 40
 shot sound_change.png
 expect sound 76
 # (4.07: the header says where the turn is now: the group and the place, and the sound)
-expect msg_BASS_10/16_GROWL_BASS 1
+expect msg_BASS_10/18_GROWL_BASS 1
 expect pitch 5
 expect level 70
 leds
@@ -73,10 +73,10 @@ wait 30
 # the list stops at its ends
 turn PRESET 8
 wait 40
-expect sound 86
+expect sound 88
 turn PRESET 1
 wait 40
-expect sound 86
+expect sound 88
 turn PRESET -92
 wait 40
 expect sound 0

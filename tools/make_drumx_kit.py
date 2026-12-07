@@ -302,9 +302,33 @@ def basses():
     return out
 
 
+def dnb_basses():
+    """0.10: the two basses of drum and bass that were missing: the clean sub, and the neurofunk growl"""
+    f = BASS_HZ
+    out = {}
+    # DNB SUB: a sine with a little 2nd and 3rd harmonic from soft clipping (it carries on a small speaker), no movement
+    t = t_axis(0.18)
+    y = np.tanh(1.3 * np.sin(2 * np.pi * f * t))
+    out["dnb_sub"] = norm(y) * np.minimum(1.0, t / 0.004)
+    # NEURO: FM (carrier f, modulator 2 f, one detuned copy) whose index and whose dark/bright mix both ride one 12.5 Hz LFO,
+    # then driven: the growl. The LFO is in phase at 0.12 s and 0.28 s (two whole turns between them: the loop starts at 0.12 s, 0.16 s long), so the loop is nearly seamless
+    t = t_axis(0.3)
+    lfo = np.sin(2 * np.pi * 12.5 * (t - 0.12))
+    idx = 2.6 + 1.9 * lfo
+    y = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * 2 * f * t))
+    y += 0.7 * np.sin(2 * np.pi * (f + 3.0) * t + idx * np.sin(2 * np.pi * 2 * (f + 3.0) * t))
+    sos_d = signal.butter(2, 380.0 / (SR / 2), output="sos")
+    sos_b = signal.butter(2, 2600.0 / (SR / 2), output="sos")
+    dark, bright = signal.sosfilt(sos_d, y), signal.sosfilt(sos_b, y)
+    a = 0.5 + 0.5 * lfo
+    y = np.tanh(2.4 * (a * bright + (1.0 - a) * dark))
+    out["neuro"] = norm(y) * np.minimum(1.0, t / 0.004)
+    return out
+
+
 def kit():
     out = {}
-    for part in (kicks, snares, hats, toms, percussion, basses):
+    for part in (kicks, snares, hats, toms, percussion, basses, dnb_basses):
         out.update(part())
     return out
 

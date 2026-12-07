@@ -548,6 +548,20 @@ key w4 down 100
 wait 450
 key w4 up
 wait 350
+turn PRESET 1
+wait 30
+expect sound 84
+key w4 down 100
+wait 450
+key w4 up
+wait 350
+turn PRESET 1
+wait 30
+expect sound 85
+key w4 down 100
+wait 450
+key w4 up
+wait 350
 wavstop
 expect lim_clips 0
 shot last_sound.png
@@ -568,3 +582,6 @@ expect snd_lo35 <-50
 expect snd_lo42 <-50
 expect snd_lo56 <-50
 expect snd_lo58 <-50
+# the two basses of 0.10 (DnB: the clean sub and the neuro growl), closing the list
+expect snd_lo84 >-20
+expect snd_lo85 >-26

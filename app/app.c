@@ -2023,7 +2023,7 @@ static struct {
     uint8_t rec_fired;                   /* that hold cleared the loop already (4.17) */
     uint32_t rec_t;                      /* REC went down (0: not held) */
     uint8_t hat_mode;                    /* ARP held 5 s: the hi-hat helper (Drum X): KNOB 1 style, KNOB 2 density (a page button ends it) */
-    uint8_t hat_style, hat_dens;         /* 0 DNB, 1 PSYTRANCE, 2 PSY AMBIENT; 1 .. 4 */
+    uint8_t hat_style, hat_dens;         /* 0 DNB, 1 PSYTRANCE, 2 PSY AMBIENT, 3 DNB KICK, 4 DNB SNARE; 1 .. 4 */
     uint8_t ar_fired;                    /* that hold of ARP has made the mode already */
     uint32_t ar_t;                       /* ARP went down (0: not held) */
     uint8_t slot_mode;                   /* SEQ held 5 s: KNOB 4 picks the pattern slot (any page button ends it) */
@@ -2309,17 +2309,22 @@ static void slot_turn(int32_t e)             /* KNOB 4 in the slot mode: the slo
 /* The hi-hat helper: a bar of 16 steps from a style and a density, laid on the selected track (every page that plays), and
  * the style's tempo. Bit n is step n. Only where a hat is: DnB offbeat and ghost 16ths, Psytrance offbeat 16ths, Psy Ambient
  * sparse. Written here from the genres' common patterns */
-static const uint16_t HAT_PAT[3][4] = {
+static const uint16_t HAT_PAT[5][4] = {
     {0x4444u, 0x5555u, 0xD5D5u, 0xFFFFu},    /* DNB: the off 8ths; every 8th; with a ghost before the 2 and the 4; all 16ths */
     {0x4444u, 0xCCCCu, 0xEEEEu, 0xFFFFu},    /* PSYTRANCE: the off 8ths; the off 16ths; all but the beat; all 16ths */
-    {0x1010u, 0x4444u, 0x5454u, 0x5555u}     /* PSY AMBIENT: two; four; six; every 8th */
+    {0x1010u, 0x4444u, 0x5454u, 0x5555u},    /* PSY AMBIENT: two; four; six; every 8th */
+    /* DnB's two-step (0.10): the kick on the 1 and before the 3 (steps 1 and 11), more kicks as the density rises; the snare
+     * on the 2 and the 4 (steps 5 and 13), ghost snares as it rises. On every second page bit 15 turns, as with the hats */
+    {0x0401u, 0x0409u, 0x0C09u, 0x4C09u},    /* DNB KICK: 1 and 11; a kick on the 4th; and the 12th; and the 15th */
+    {0x1010u, 0x1090u, 0x1490u, 0x7490u}     /* DNB SNARE: 5 and 13; a ghost on the 8th; and the 11th; a roll into the next bar */
 };
-static const char *const HAT_NAME[3] = {"DNB", "PSYTRANCE", "PSY AMBIENT"};
-static const uint8_t HAT_BPM[3] = {174, 145, 100};   /* the tempo a style starts at (the owner's ranges: DnB 170..180, Psytrance 140..150, ambient 90..120) */
+static const char *const HAT_NAME[5] = {"DNB", "PSYTRANCE", "PSY AMBIENT", "DNB KICK", "DNB SNARE"};
+static const uint8_t HAT_BPM[5] = {174, 145, 100, 174, 174};   /* the tempo a style starts at (the owner's ranges: DnB 170..180, Psytrance 140..150, ambient 90..120) */
 static void hat_text(char *b)                /* "HAT DNB D2" */
 {
     b[0] = 0;
-    text_cat(b, "HAT ");
+    if (ui.hat_style < 3u)
+        text_cat(b, "HAT ");
     text_cat(b, HAT_NAME[ui.hat_style]);
     text_cat(b, " D");
     while (*b)
@@ -2336,7 +2341,7 @@ static void hat_apply(int32_t e, uint32_t k)  /* KNOB 1 / KNOB 2 in the hat mode
         return;
     }
     if (k == 0u) {
-        const int32_t st = clamp((int32_t)ui.hat_style + e, 0, 2);
+        const int32_t st = clamp((int32_t)ui.hat_style + e, 0, 4);
         if (st == (int32_t)ui.hat_style)
             return;
         ui.hat_style = (uint8_t)st;

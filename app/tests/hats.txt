@@ -60,10 +60,29 @@ expect clk_bpm10 1000
 expect step3 60
 expect step4 0
 expect step1 0
+# DNB KICK (0.10): 174 BPM, density 2: steps 1, 4 and 11
+turn K1 1
+wait 40
+expect hat_style 3
+expect clk_bpm10 1740
+expect step1 60
+expect step2 0
+expect step4 60
+expect step11 60
+expect step5 0
+# DNB SNARE: density 2: steps 5, 8 and 13
+turn K1 1
+wait 40
+expect hat_style 4
+expect step5 60
+expect step8 60
+expect step13 60
+expect step6 0
+expect step1 0
 # past the ends it stays
 turn K1 5
 wait 40
-expect hat_style 2
+expect hat_style 4
 turn K1 -5
 wait 40
 expect hat_style 0

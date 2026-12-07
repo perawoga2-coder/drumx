@@ -480,6 +480,30 @@
    "rate": 22050,
    "hz": 65.0,
    "secs": 0.28
+  },
+  {
+   "cat": "BASS",
+   "name": "DNB SUB",
+   "from": "synth",
+   "file": "dnb_sub.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "loop": [
+    0.05,
+    0.1
+   ]
+  },
+  {
+   "cat": "BASS",
+   "name": "NEURO",
+   "from": "synth",
+   "file": "neuro.wav",
+   "rate": 22050,
+   "hz": 65.0,
+   "loop": [
+    0.12,
+    0.16
+   ]
   }
  ]
 }
