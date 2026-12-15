@@ -1,0 +1,130 @@
+# Drum X in the host simulator: a step's CHANCE (0.14). On the step page, a step held and KNOB 2 turned: right more often,
+# left less (100, 75, 50, 25 %). A step with a chance rolls each time its turn comes; a pattern with none plays as before.
+#   app/build/host/drumx_host app/tests/chance.txt app/build/host
+master 4096
+wait 2200
+# --- the steps' page, track 1: steps 1 to 4 on
+tap SEQ
+wait 40
+key w0 down 100
+wait 20
+key w0 up
+wait 40
+key w1 down 100
+wait 20
+key w1 up
+wait 40
+key w2 down 100
+wait 20
+key w2 up
+wait 40
+key w3 down 100
+wait 20
+key w3 up
+wait 40
+expect step1 60
+expect stepch1 0
+# --- step 1 held, KNOB 2 left: 75 %; the let-go is no tap, the step stays on
+key w0 down 100
+wait 40
+turn K2 -1
+wait 40
+expect stepch1 1
+expect msg_STEP_1_CHANCE 1
+shot chance_held.png
+key w0 up
+wait 40
+expect step1 60
+expect stepch1 1
+# step 2: 50 %, step 3: 25 % (KNOB 2 stops at the end), step 4 untouched
+key w1 down 100
+wait 40
+turn K2 -2
+wait 40
+key w1 up
+wait 40
+key w2 down 100
+wait 40
+turn K2 -9
+wait 40
+key w2 up
+wait 40
+expect stepch2 2
+expect stepch3 3
+expect stepch4 0
+expect step2 60
+expect step3 60
+# the other way: right is more often, and it stops at 100 %
+key w2 down 100
+wait 40
+turn K2 1
+wait 40
+expect stepch3 2
+turn K2 9
+wait 40
+expect stepch3 0
+key w2 up
+wait 40
+shot chance_steps.png
+# --- a step with a chance of 100 % plays every time round: steps 4 only (the others off) for 8 bars
+key w0 down 100
+wait 20
+key w0 up
+wait 40
+key w1 down 100
+wait 20
+key w1 up
+wait 40
+key w2 down 100
+wait 20
+key w2 up
+wait 40
+expect step1 0
+expect step2 0
+expect step3 0
+expect step4 60
+resetfires
+tap PLAY
+wait 16100
+tap PLAY
+wait 200
+expect fires1 8
+# --- the same step at 25 %, over 160 bars: about a quarter of them (40 of 160); a roll is the same for everyone with the
+# same start, so this never changes
+chall 3
+resetfires
+tap PLAY
+wait 320100
+tap PLAY
+wait 200
+expect fires1 >20
+expect fires1 <60
+# --- 50 %: about half
+chall 2
+resetfires
+tap PLAY
+wait 320100
+tap PLAY
+wait 200
+expect fires1 >60
+expect fires1 <100
+# --- 75 %: about three quarters
+chall 1
+resetfires
+tap PLAY
+wait 320100
+tap PLAY
+wait 200
+expect fires1 >100
+expect fires1 <140
+# --- SAVE keeps the chances; a restart has them
+chall 2
+tap SAVE
+wait 300
+expect store_writes 1
+reboot
+wait 2200
+tap SEQ
+wait 40
+expect stepch4 2
+expect step4 60

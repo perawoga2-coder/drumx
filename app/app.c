@@ -291,6 +291,30 @@ static volatile uint8_t seq_view;            /* the page KNOB 4 shows (PAGE: the
 static volatile uint8_t seq_pg;              /* the page playing */
 static volatile int8_t seq_jump = -1;        /* CHAIN: the page FX + a black key asked for, from the next bar (-1 none) */
 static volatile uint8_t seq_first;           /* the pattern has just started: its first bar is its first page */
+/* 0.14: CHANCE and a track's own LENGTH (written fresh; the ideas are in other firmwares, the code is not).
+ * CHANCE: a step plays or not by a roll each time its turn comes: 0 always (every pattern before), 1 three times in four,
+ * 2 half, 3 one in four. LENGTH: a track loops the first trk_len[t] steps of the page playing on its own count, so
+ * tracks of different lengths drift against each other (polymeter); 0 or the pattern's own length: as it was, in step
+ * with the bar. Both belong to the pattern, so each slot keeps its own (slot_x) */
+#define NCHANCE 4u
+static const uint8_t CHANCE_PCT[NCHANCE] = {100, 75, 50, 25};
+static volatile uint8_t step_ch[NTRK][NSTEPS];     /* the step's chance, 0 .. 3 (page p's step s: [p * NSTEP + s]) */
+static volatile uint8_t trk_len[NTRK];             /* 0: the pattern's length; else 1 .. NSTEP - 1 */
+static volatile uint8_t seq_idx_now[NTRK];         /* the step each track played last, in the page (for the screen) */
+static volatile uint32_t seq_gc;                   /* the steps played since the pattern started (the tracks' own counts) */
+static uint32_t rng_s = 0x2545F491u;
+static uint32_t rng_next(void)                     /* xorshift32 */
+{
+    uint32_t x = rng_s;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    rng_s = x;
+    return x;
+}
+#ifdef PLAT_HOST
+static uint32_t host_fires[NTRK];                  /* host only: the steps each track really played (expect fires) */
+#endif
 /* Drum X: four pattern slots. The live pattern (step_on, step_note, seq_pages, seq_made) is slot slot_cur; a change of
  * slot is asked for (slot_req, -1 none) and made at the next bar's start (the audio interrupt), or at once when stopped */
 #define NSLOT 4u
@@ -779,8 +803,10 @@ volatile uint8_t ui_step_isr;                /* the step page is up */
 static void seq_fire(uint32_t step, uint32_t delay)
 {
     uint32_t t, i;
-    if (!step && slot_req >= 0)              /* a bar starts: the slot asked for comes in, from its first page */
+    if (!step && slot_req >= 0) {            /* a bar starts: the slot asked for comes in, from its first page */
         slot_apply();
+        seq_gc = 0;                          /* (and its tracks count from its start) */
+    }
     if (!step && !seq_first) {               /* a bar starts: its page. PAGE: the one shown; CHAIN: the next one, or */
         if (seq_mode == SEQ_PAGE)            /* the one FX + a black key asked for */
             seq_pg = seq_view;
@@ -792,15 +818,27 @@ static void seq_fire(uint32_t step, uint32_t delay)
         if (seq_pg >= seq_pages)             /* (past the pattern's LENGTH: from its first page) */
             seq_pg = 0;
     }
+    if (seq_first)
+        seq_gc = 0;                          /* (the tracks' own counts start with the pattern) */
     seq_first = 0;
-    i = (uint32_t)seq_pg * NSTEP + step;
     for (t = 0; t < NTRK; t++) {
+        const uint32_t tl = trk_len[t];
+        uint32_t s = step;                   /* (the step it plays in the page: the bar's, or on its own count) */
+        if (tl && tl < seq_len)
+            s = seq_gc % tl;
+        seq_idx_now[t] = (uint8_t)s;
+        i = (uint32_t)seq_pg * NSTEP + s;
         voice_release(t, 0, 1);              /* the step before lets go */
         if (usb_last[t]) {                   /* (and, as a USB host, the device's note) */
             usb_note(0, t, (uint32_t)usb_last[t] - 1u, 0);
             usb_last[t] = 0;
         }
+        if (step_on[t][i] && step_ch[t][i] && (rng_next() >> 8) % 100u >= CHANCE_PCT[step_ch[t][i] & 3u])
+            continue;                        /* (its chance's roll failed: this time round it is silent) */
         if (step_on[t][i]) {
+#ifdef PLAT_HOST
+            host_fires[t]++;
+#endif
             voice_start(t, step_note[t][i], 100, delay, 1, 0);
             if ((usb_host_on || usb_notes_on) && !(trk_mute >> t & 1u)) {   /* (0.09: a muted track sends none, nor its off) */
                 usb_note(1, t, step_note[t][i], 100);
@@ -809,6 +847,7 @@ static void seq_fire(uint32_t step, uint32_t delay)
         }
     }
     seq_step_now = (uint8_t)step;
+    seq_gc++;
 }
 
 static int32_t seq_bar_off;                  /* where in this block the pattern's first step starts (-1: not in it) */
@@ -1670,7 +1709,9 @@ static void defaults(void)
         for (i = 0; i < NSTEPS; i++) {
             step_on[t][i] = 0;
             step_note[t][i] = 60;
+            step_ch[t][i] = 0;               /* (0.14: always plays) */
         }
+        trk_len[t] = 0;                      /* (the pattern's own length) */
     }
     seq_pages = seq_made = 1;                /* one page, CHAIN */
     seq_view = seq_pg = 0;
@@ -1709,7 +1750,14 @@ static uint32_t my_t0;                       /* plat_ms at the start */
  * (SONG_LEN3 bytes) has its effects in the settings' old four bytes (slot A and B, their knobs): read as levels. */
 #define SONG_FX (NFXR + 2u)
 #define SONG_LEN4 (SONG_LEN3 + NTRK * SONG_FX)
-static uint8_t song_buf[SONG_LEN4];
+/* 0.14: after the FX list, each slot's CHANCE and track LENGTHS (slot_x): per track its length, then its 64 steps' chances
+ * two bits each (SLOTX_TRK a track). A song of before has none: every step always plays, every track the pattern's length */
+#define SLOTX_TRK (1u + NSTEPS / 4u)
+#define SLOTX_LEN (NTRK * SLOTX_TRK)
+#define SONG_LEN5 (SONG_LEN4 + NSLOT * SLOTX_LEN)
+_Static_assert(SONG_LEN5 <= 3840u, "the settings object holds 3840 bytes (PLAT_STORE_MAX)");
+static uint8_t slot_x[NSLOT][SLOTX_LEN];     /* each slot's, the live pattern's stale until it is packed (as slot_reg's) */
+static uint8_t song_buf[SONG_LEN5];
 static uint8_t slot0_buf[SLOT_LEN];
 static struct { uint8_t slot; uint32_t crc; } song_my[NTRK];   /* a track waits for its sample (slot 1 + k; 0: none) */
 static uint8_t song_drawn = 1;               /* 0: a track got its sample, the screen is to show it */
@@ -1819,6 +1867,27 @@ static void slot_blank(uint8_t *d)           /* an empty pattern: one page, ever
             *d++ = 60;
     }
 }
+static void slotx_pack(uint32_t n)           /* the live pattern's chances and lengths into slot n's */
+{
+    uint32_t t, i;
+    uint8_t *d = slot_x[n];
+    for (t = 0; t < NTRK; t++) {
+        *d++ = trk_len[t];
+        for (i = 0; i < NSTEPS; i += 4u)
+            *d++ = (uint8_t)((step_ch[t][i] & 3u) | (step_ch[t][i + 1u] & 3u) << 2 | (step_ch[t][i + 2u] & 3u) << 4 |
+                             (step_ch[t][i + 3u] & 3u) << 6);
+    }
+}
+static void slotx_unpack(const uint8_t *r)   /* a slot's chances and lengths, live (trusted no further than it must be) */
+{
+    uint32_t t, i;
+    for (t = 0; t < NTRK; t++) {
+        trk_len[t] = (uint8_t)(r[0] < NSTEP ? r[0] : 0u);
+        for (i = 0; i < NSTEPS; i++)
+            step_ch[t][i] = (uint8_t)(r[1u + i / 4u] >> (2u * (i % 4u)) & 3u);
+        r += SLOTX_TRK;
+    }
+}
 static void slots_reset(void)                /* slot 1 is live; the other three are empty */
 {
     uint32_t n;
@@ -1826,6 +1895,7 @@ static void slots_reset(void)                /* slot 1 is live; the other three 
     slot_req = -1;
     for (n = 1; n < NSLOT; n++)
         slot_blank(slot_reg(n));
+    memset(slot_x, 0, sizeof slot_x);
 }
 static void slot_apply(void)                 /* the slot asked for comes in: audio interrupt at a bar's start, or stopped */
 {
@@ -1834,7 +1904,9 @@ static void slot_apply(void)                 /* the slot asked for comes in: aud
     if (to < 0 || to >= (int32_t)NSLOT || (uint32_t)to == slot_cur)
         return;
     slot_pack(slot_reg(slot_cur));
+    slotx_pack(slot_cur);
     slot_unpack(slot_reg((uint32_t)to));
+    slotx_unpack(slot_x[to]);
     slot_cur = (uint8_t)to;
     seq_view = 0;                            /* it plays from its first page */
     seq_jump = 0;
@@ -1845,6 +1917,7 @@ static int song_save(void)                   /* 0: kept */
     uint32_t t, i, k;
     const uint8_t *r0;
     slot_pack(slot_reg(slot_cur));           /* (the live pattern into its slot: slot 1's is the song's own steps) */
+    slotx_pack(slot_cur);
     r0 = slot_reg(0);
     memset(song_buf, 0, SONG_LEN2);          /* (not the slots after it) */
     put32(song_buf, SONG_MAGIC);
@@ -1894,7 +1967,8 @@ static int song_save(void)                   /* 0: kept */
         g[NFXR] = (uint8_t)trk[t].fxs;
         g[NFXR + 1u] = (uint8_t)(trk[t].fxs >> 8);
     }
-    return plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN4);
+    memcpy(song_buf + SONG_LEN4, slot_x, sizeof slot_x);     /* the chances and lengths (0.14) */
+    return plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN5);
 }
 
 /* an older song's two slots as the list: each slot's effect at the level its knob stood (past the dead zone), the side
@@ -1933,8 +2007,8 @@ static int song_load(void)                   /* 1: a song was there and is in pl
     uint32_t t, i, k, pages;
     int got;
     memset(song_my, 0, sizeof song_my);
-    got = plat_store_load(OBJ_SETTINGS, song_buf, SONG_LEN4);
-    if ((got != (int)SONG_LEN && got != (int)SONG_LEN2 && got != (int)SONG_LEN3 && got != (int)SONG_LEN4) || rd32(song_buf) != SONG_MAGIC ||
+    got = plat_store_load(OBJ_SETTINGS, song_buf, SONG_LEN5);
+    if ((got != (int)SONG_LEN && got != (int)SONG_LEN2 && got != (int)SONG_LEN3 && got != (int)SONG_LEN4 && got != (int)SONG_LEN5) || rd32(song_buf) != SONG_MAGIC ||
         song_buf[4] != SONG_VER || song_buf[5] != NTRK || song_buf[6] != SONG_TRK)
         return 0;
     pages = got >= (int)SONG_LEN2;           /* (a song of before 4.16: one page) */
@@ -1974,7 +2048,7 @@ static int song_load(void)                   /* 1: a song was there and is in pl
             step_note[t][i] = (uint8_t)(p[50u + i] & 127u);
         }
         eq_unword(t, p[33] | (uint32_t)p[66] << 8 | (uint32_t)p[67] << 16);   /* (before 4.06: 0, no EQ) */
-        if (got == (int)SONG_LEN4) {         /* the FX list (0.13); a song of before: its two slots */
+        if (got >= (int)SONG_LEN4) {         /* the FX list (0.13); a song of before: its two slots */
             const uint8_t *g = song_buf + SONG_LEN3 + t * SONG_FX;
             for (i = 0; i < NFXR; i++)
                 trk[t].fxl[i] = (uint8_t)clamp(g[i], 0, FX_LV);
@@ -1992,6 +2066,11 @@ static int song_load(void)                   /* 1: a song was there and is in pl
             }
         }
     }
+    if (got == (int)SONG_LEN5)               /* the chances and lengths (0.14); a song of before: none */
+        memcpy(slot_x, song_buf + SONG_LEN4, sizeof slot_x);
+    else
+        memset(slot_x, 0, sizeof slot_x);
+    slotx_unpack(slot_x[0]);
     song_my_place();
     return 1;
 }
@@ -2311,6 +2390,7 @@ static void seq_grow(uint32_t n)
             for (i = 0; i < NSTEP; i++) {
                 step_on[t][seq_made * NSTEP + i] = step_on[t][(seq_made - 1u) * NSTEP + i];
                 step_note[t][seq_made * NSTEP + i] = step_note[t][(seq_made - 1u) * NSTEP + i];
+                step_ch[t][seq_made * NSTEP + i] = step_ch[t][(seq_made - 1u) * NSTEP + i];
             }
     if (n > seq_pages)
         seq_pages = (uint8_t)n;
@@ -2644,7 +2724,31 @@ static void knob_turn(uint32_t k, int32_t e)
             note_name(to, n);
             text_cat(a, snd && (snd->flags & SF_DRUM) ? "DRUM" : n);
             app_say(a, "");
+        } else if (k == 1u) {                /* KNOB 2 (0.14): the step's CHANCE; right: more often (100, 75, 50, 25 %) */
+            const uint32_t s = (uint32_t)seq_view * NSTEP + (uint32_t)ui.held_step;
+            step_ch[ui.sel][s] = (uint8_t)clamp((int32_t)step_ch[ui.sel][s] - e, 0, (int32_t)NCHANCE - 1);
+            ui.held_turned = 1;
+            text_cat(a, "STEP ");
+            int_text((int32_t)s + 1, n);
+            text_cat(a, n);
+            text_cat(a, " CHANCE");
+            int_text((int32_t)CHANCE_PCT[step_ch[ui.sel][s]], n);
+            text_cat(n, "%");
+            app_say(a, n);
+        } else if (k == 2u) {                /* KNOB 3 (0.14): the track's LENGTH, to this step (right) or the pattern's (left) */
+            const uint32_t h = (uint32_t)ui.held_step + 1u;
+            trk_len[ui.sel] = (uint8_t)(e > 0 && h < seq_len ? h : 0u);
+            ui.held_turned = 1;
+            text_cat(a, "TRACK LENGTH");
+            if (trk_len[ui.sel]) {
+                int_text((int32_t)trk_len[ui.sel], n);
+            } else {
+                int_text((int32_t)seq_len, n);
+                text_cat(n, " (PATTERN)");
+            }
+            app_say(a, n);
         }
+        ui.redraw = 1;
         return;
     }
     ui.hot = (int8_t)k;
@@ -3158,7 +3262,7 @@ static void input(void)
               (ui.page == PAGE_FX || ui.page == PAGE_EQ ? 1u << B_FX : 0u) | (ui.page == PAGE_ENV ? 1u << B_ENV : 0u) | (ui.page == PAGE_LFO ? 1u << B_LFO : 0u) | (ui.page == PAGE_EDIT || ui.page == PAGE_EDIT2 ? 1u << B_EDIT : 0u) | (ui.page == PAGE_ARP ? 1u << B_ARP : 0u) | (ui.page == PAGE_GLO || ui.page == PAGE_GLO2 ? 1u << B_GLO : 0u) | (seq_play_req ? 1u << B_PLAY : 0u);
     if (ui.page == PAGE_STEP) {
         for (k = 0; k < seq_len; k++)        /* (the page shown; the step playing lit only when it is that page) */
-            if ((step_on[ui.sel][seq_view * NSTEP + k] != 0) != (seq_play_req && seq_pg == seq_view && seq_step_now == k))
+            if ((step_on[ui.sel][seq_view * NSTEP + k] != 0) != (seq_play_req && seq_pg == seq_view && seq_idx_now[ui.sel] == k))
                 lit_keys |= 1u << WK[k];
     } else if (ui.page == PAGE_MUTE) {       /* 0.09: black keys 1 to 8 lit while their track sounds, dark when it is muted */
         for (k = 0; k < NTRK; k++)
@@ -3466,13 +3570,29 @@ static void draw_steps(void)                 /* the step page: the selected trac
     text_cat(t, ", STEP ON / OFF");
     cv_text(6, 28, &FONT_XS, s ? t : "EMPTY TRACK: PICK A SOUND FIRST", C_GRAY);
     cv_text(6, 46, &FONT_XS, drum ? "A DRUM PLAYS ITS OWN PITCH" : "HOLD A STEP + KNOB 1: ITS NOTE", C_GRAY);
+    if (trk_len[ui.sel] && trk_len[ui.sel] < seq_len) {    /* (0.14: a track of its own length says so) */
+        t[0] = 0;
+        text_cat(t, "TRACK LEN ");
+        int_text((int32_t)trk_len[ui.sel], n);
+        text_cat(t, n);
+        cv_text(6, 62, &FONT_XS, t, C_HI);
+    } else {
+        cv_text(6, 62, &FONT_XS, "HOLD STEP: K2 CHANCE, K3 LEN", C_DIM);
+    }
     cv_blit(0, 28);
     cv_begin(240, 80, C_BLACK);
     for (i = 0; i < seq_len; i++) {
         int32_t x = 4 + (int32_t)(i % 8u) * 29, y = 2 + (int32_t)(i / 8u) * 38;
-        uint32_t on = step_on[ui.sel][seq_view * NSTEP + i], now = seq_play_req && seq_pg == seq_view && seq_step_now == i,
+        uint32_t on = step_on[ui.sel][seq_view * NSTEP + i], now = seq_play_req && seq_pg == seq_view && seq_idx_now[ui.sel] == i,
                  held = ui.held_step == (int8_t)i;
         uint16_t c = on ? C_ORANGE : C_LINE;
+        if (trk_len[ui.sel] && trk_len[ui.sel] < seq_len && i >= trk_len[ui.sel]) {   /* past the track's own length: not played */
+            cv_rect(x, y, 27, 34, C_LINE);
+            cv_rect(x + 1, y + 1, 25, 32, C_BLACK);
+            int_text((int32_t)(seq_view * NSTEP + i) + 1, n);
+            cv_text(x + 4, y + 3, &FONT_XS, n, C_DIM);
+            continue;
+        }
         if (SIG_BEATS[seq_sig] >> i & 1u)        /* a beat starts here: a mark under the step */
             cv_rect(x, y + 35, 27, 2, C_WHITE);
         cv_rect(x, y, 27, 34, held ? C_WHITE : now ? C_HI : c);
@@ -3484,6 +3604,8 @@ static void draw_steps(void)                 /* the step page: the selected trac
             note_name(step_note[ui.sel][seq_view * NSTEP + i], n);
             cv_text(x + 3, y + 17, &FONT_XS, n, C_BLACK);
         }
+        if (on && step_ch[ui.sel][seq_view * NSTEP + i])     /* (0.14: a chance under 100 %: a bar along the bottom, as long as it) */
+            cv_rect(x + 2, y + 29, (int32_t)(23u * CHANCE_PCT[step_ch[ui.sel][seq_view * NSTEP + i] & 3u] / 100u), 3, C_BLACK);
     }
     cv_blit(0, 108);
 }
@@ -4590,6 +4712,9 @@ int app_expect(const char *what, int *got)
         q[0] = FX_DELAY;
         q[2] = 3;
         *got = plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN3);
+    } else if (!strcmp(what, "song_v13")) {  /* host only: a song as 0.13 kept it (SONG_LEN4 long: the FX list, no chances or lengths) */
+        song_save();
+        *got = plat_store_save(OBJ_SETTINGS, song_buf, SONG_LEN4);
     } else if (!strcmp(what, "bench_city")) {    /* host only: microseconds to draw the city once, and its signs once */
         clock_t t0 = clock();
         uint32_t i;
@@ -4840,6 +4965,16 @@ int app_expect(const char *what, int *got)
         *got = ui.hat_dens;
     else if (!strcmp(what, "slot_mode"))
         *got = ui.slot_mode;
+    else if (!strncmp(what, "stepch", 6))    /* stepchN (0.14): step N's chance, 0 .. 3 (0: always) of the selected track */
+        *got = step_ch[ui.sel][(atoi(what + 6) - 1) & 63];
+    else if (!strcmp(what, "tlen"))          /* the selected track's own length (0: the pattern's) */
+        *got = trk_len[ui.sel];
+    else if (!strncmp(what, "tlen", 4))      /* tlenN: track N's */
+        *got = trk_len[(atoi(what + 4) - 1) & 7];
+    else if (!strcmp(what, "gc"))            /* the steps played since the pattern started (the tracks' own counts) */
+        *got = (int)seq_gc;
+    else if (!strncmp(what, "fires", 5))     /* firesN: the steps track N really played since resetfires */
+        *got = (int)host_fires[(atoi(what + 5) - 1) & 7];
     else if (!strncmp(what, "step", 4))      /* stepN: step N (1..64: 17 is page 2's 1) of the selected track, 0 off or its note */
         *got = step_on[ui.sel][(atoi(what + 4) - 1) & 63] ? step_note[ui.sel][(atoi(what + 4) - 1) & 63] : 0;
     else
@@ -4852,6 +4987,26 @@ int app_expect(const char *what, int *got)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)d;
+    if (!strcmp(cmd, "resetfires")) {        /* the steps played so far forgotten */
+        memset(host_fires, 0, sizeof host_fires);
+        return 1;
+    }
+    if (!strcmp(cmd, "chall")) {             /* chall LEVEL: every step of the selected track at chance LEVEL (0 .. 3), as KNOB 2 on a held step does */
+        const int lv = atoi(a);
+        uint32_t i;
+        if (lv < 0 || lv >= (int)NCHANCE)
+            return 0;
+        for (i = 0; i < NSTEPS; i++)
+            step_ch[ui.sel][i] = (uint8_t)lv;
+        return 1;
+    }
+    if (!strcmp(cmd, "tlenset")) {           /* tlenset N LEN: track N's own length, as KNOB 3 on a held step does */
+        const int tr = atoi(a), ln = atoi(b);
+        if (tr < 1 || tr > (int)NTRK || ln < 0 || ln >= (int)NSTEP)
+            return 0;
+        trk_len[tr - 1] = (uint8_t)ln;
+        return 1;
+    }
     if (!strcmp(cmd, "fxset")) {
         const int ty = atoi(a), lv = atoi(b);
         if (ty < 1 || ty > (int)NFXR || lv < 0 || lv > FX_LV)
